@@ -6,6 +6,11 @@
 [ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="3_03iqk"]
 
 [ext_resource type="Script" path="res://Code/level4_manager.gd" id="99_l4m"]
+[ext_resource type="PackedScene" path="res://Scene/karya_miniatur.tscn" id="101_min"]
+[ext_resource type="PackedScene" path="res://Scene/karya_lukisan_sejarah.tscn" id="102_luk"]
+[ext_resource type="PackedScene" path="res://Scene/kardus.tscn" id="103_kar"]
+[ext_resource type="PackedScene" path="res://Scene/mesin.tscn" id="104_mes"]
+[ext_resource type="PackedScene" path="res://Scene/kertas_kategori.tscn" id="105_kat"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
 texture = ExtResource("1_w51g1")
@@ -169,3 +174,69 @@ tile_set = SubResource("TileSet_xrivr")
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
 zoom = Vector2(3, 3)
+
+[node name="PratinjauEditor" type="Node2D" parent="."]
+
+[node name="Catatan" type="Label" parent="PratinjauEditor"]
+offset_left = -190.0
+offset_top = -150.0
+offset_right = 190.0
+offset_bottom = -135.0
+text = "PRATINJAU EDITOR: objek contoh ini dihapus otomatis saat game dijalankan. Posisi asli diacak."
+
+[node name="Miniatur1" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(-128, -44)
+
+[node name="Miniatur2" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(-42.6667, -44)
+
+[node name="Miniatur3" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(42.6667, -44)
+
+[node name="Miniatur4" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(128, -44)
+
+[node name="Miniatur5" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(-128, 20)
+
+[node name="Miniatur6" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(-42.6667, 20)
+
+[node name="Miniatur7" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(42.6667, 20)
+
+[node name="Miniatur8" parent="PratinjauEditor" instance=ExtResource("101_min")]
+position = Vector2(128, 20)
+
+[node name="Lukisan1" parent="PratinjauEditor" instance=ExtResource("102_luk")]
+position = Vector2(-150, -110)
+
+[node name="Lukisan2" parent="PratinjauEditor" instance=ExtResource("102_luk")]
+position = Vector2(-90, -110)
+
+[node name="Lukisan3" parent="PratinjauEditor" instance=ExtResource("102_luk")]
+position = Vector2(-30, -110)
+
+[node name="Lukisan4" parent="PratinjauEditor" instance=ExtResource("102_luk")]
+position = Vector2(30, -110)
+
+[node name="Lukisan5" parent="PratinjauEditor" instance=ExtResource("102_luk")]
+position = Vector2(90, -110)
+
+[node name="Lukisan6" parent="PratinjauEditor" instance=ExtResource("102_luk")]
+position = Vector2(150, -110)
+
+[node name="Kardus1" parent="PratinjauEditor" instance=ExtResource("103_kar")]
+position = Vector2(-90, -20)
+
+[node name="Kardus2" parent="PratinjauEditor" instance=ExtResource("103_kar")]
+position = Vector2(90, -20)
+
+[node name="Kardus3" parent="PratinjauEditor" instance=ExtResource("103_kar")]
+position = Vector2(-90, 46)
+
+[node name="Mesin" parent="PratinjauEditor" instance=ExtResource("104_mes")]
+position = Vector2(100, 84)
+
+[node name="KertasKategori" parent="PratinjauEditor" instance=ExtResource("105_kat")]
+position = Vector2(58, 84)

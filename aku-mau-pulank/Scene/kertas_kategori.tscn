@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Code/SejarahKertasKategori.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Level4/kertas_kategori.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_badan"]
+size = Vector2(14, 6)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jangkauan"]
+radius = 20.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
+font_size = 7
+font_color = Color(1, 1, 1, 1)
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+
+[node name="KertasKategori" type="Area2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Gambar" type="Sprite2D" parent="."]
+position = Vector2(0, -6)
+texture = ExtResource("2_tex")
+
+[node name="Tulisan" type="Label" parent="."]
+z_index = 5
+offset_left = -18.0
+offset_top = -26.0
+offset_right = 18.0
+offset_bottom = -16.0
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "KATEGORI"
+label_settings = SubResource("LabelSettings_tulisan")
+
+[node name="Badan" type="StaticBody2D" parent="."]
+
+[node name="Tabrakan" type="CollisionShape2D" parent="Badan"]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_badan")
+
+[node name="Jangkauan" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_jangkauan")

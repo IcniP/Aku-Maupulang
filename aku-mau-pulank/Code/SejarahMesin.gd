@@ -1,8 +1,11 @@
 class_name SejarahMesin
 extends Interactable
-# Mesin BENAR / SALAH / TIDAK ADA di samping pintu + logika pintu. Dibuat lewat kode oleh level4_manager.gd.
+# Mesin BENAR / SALAH / TIDAK ADA di samping pintu + logika pintu. Tampilan mesin adalah SCENE: Scene/mesin.tscn
+# (ganti gambar di node "Gambar"). Pintu placeholder tetap dibuat kode (buat_pintu), sama seperti Level 3.
 
 signal level_selesai
+
+const SCENE := "res://Scene/mesin.tscn"
 
 var logika: SejarahMesinLogika
 var pintu: Node2D                       # node pintu (punya anak "Pintu/CollisionShape2D")
@@ -33,47 +36,22 @@ static func buat_pintu(pos: Vector2) -> Node2D:
 	return n
 
 static func buat(pos: Vector2, logika_mesin: SejarahMesinLogika, pintu_node: Node2D, panel_ui: SejarahUI) -> SejarahMesin:
-	var n := SejarahMesin.new()
+	var n := (load(SCENE) as PackedScene).instantiate() as SejarahMesin
 	n.name = "Mesin"
 	n.position = pos
 	n.logika = logika_mesin
 	n.pintu = pintu_node
 	n.ui = panel_ui
-	n._bangun()
+	n.collision_layer = 2   # layer interaksi (dibaca Area2D "interacting" milik pemain, mask 2)
+	n.collision_mask = 0
+	n.interact_name = "Gunakan mesin"
 	return n
 
 func _ready() -> void:
 	add_to_group("sejarah_mesin")
+	_bentuk = get_node_or_null("Jangkauan") as CollisionShape2D
 
-func _bangun() -> void:
-	collision_layer = 2
-	collision_mask = 0
-	interact_name = "Gunakan mesin"
-	var badan_visual := Polygon2D.new()
-	badan_visual.color = Color(0.25, 0.28, 0.35)
-	badan_visual.polygon = PackedVector2Array([Vector2(-9, -14), Vector2(9, -14), Vector2(9, 8), Vector2(-9, 8)])
-	add_child(badan_visual)
-	var layar := Polygon2D.new()
-	layar.color = Color(0.3, 0.9, 0.5)
-	layar.polygon = PackedVector2Array([Vector2(-6, -11), Vector2(6, -11), Vector2(6, -4), Vector2(-6, -4)])
-	add_child(layar)
-	add_child(tulisan("MESIN BENAR / SALAH / TIDAK ADA", Vector2(-24, -62), 48))
-	var badan := StaticBody2D.new()
-	var kb := CollisionShape2D.new()
-	var rb := RectangleShape2D.new()
-	rb.size = Vector2(16, 8)
-	kb.shape = rb
-	kb.position = Vector2(0, 4)
-	badan.add_child(kb)
-	add_child(badan)
-	_bentuk = CollisionShape2D.new()
-	var lingkar := CircleShape2D.new()
-	lingkar.radius = 26.0
-	_bentuk.shape = lingkar
-	_bentuk.position = Vector2(0, -4)
-	add_child(_bentuk)
-
-# Tulisan placeholder berkontras (putih + outline hitam), dipakai juga oleh kertas kategori.
+# Tulisan placeholder berkontras (putih + outline hitam), dipakai tulisan pada pintu.
 static func tulisan(teks: String, pos: Vector2, lebar: float) -> Label:
 	var l := Label.new()
 	l.text = teks
@@ -116,6 +94,7 @@ func _buka_pintu() -> void:
 	if pintu != null:
 		pintu.get_node("Pintu/CollisionShape2D").set_deferred("disabled", true)
 		pintu.hide()
-	_bentuk.set_deferred("disabled", true)   # keluar dari daftar interaksi pemain
+	if _bentuk != null:
+		_bentuk.set_deferred("disabled", true)   # keluar dari daftar interaksi pemain
 	InventoryUI.show_message("Pintu terbuka!")
 	level_selesai.emit()

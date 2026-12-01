@@ -1,6 +1,6 @@
 extends Node2D
 # Dipasang di root Scene/level4.tscn. Tipis: memuat karya sejarah, memanggil SejarahGenerator,
-# lalu membangun SEMUA objek dinamis lewat kode (karya, kardus, mesin, kertas kategori, pintu, UI).
+# lalu memasang objek (scene karya_*, kardus, mesin, kertas_kategori) di posisi acak dan membangun pintu dan UI lewat kode.
 # Tidak ada langkah manual di editor: buka Scene/level4.tscn lalu tekan F6.
 
 signal level_selesai
@@ -48,6 +48,7 @@ var _jeda_toast := false
 @onready var _pemain: Node2D = $"Y-Sort/Player"
 
 func _ready() -> void:
+	_buang_pratinjau_editor()
 	var pool := SejarahGenerator.bersihkan_pool(_muat_karya())
 	var galat_pool := SejarahGenerator.validasi_pool(pool)
 	if not galat_pool.is_empty():
@@ -63,6 +64,15 @@ func _ready() -> void:
 	_bangun_karya()
 	_bangun_kardus()
 	_cetak_debug()
+
+# level4.tscn memuat objek contoh (node "PratinjauEditor": miniatur, lukisan, kardus, mesin, kertas kategori) supaya
+# ruangan tidak tampak kosong saat dibuka di editor. Saat game jalan objek contoh langsung dibuang, lalu objek
+# sungguhan dipasang acak memakai scene yang sama (Scene/karya_miniatur.tscn dan seterusnya).
+func _buang_pratinjau_editor() -> void:
+	var pratinjau := get_node_or_null("PratinjauEditor")
+	if pratinjau != null:
+		remove_child(pratinjau)
+		pratinjau.free()
 
 # Muat SEMUA .tres di folder_karya (tangani akhiran .remap pada build ekspor).
 func _muat_karya() -> Array[SejarahKaryaData]:
