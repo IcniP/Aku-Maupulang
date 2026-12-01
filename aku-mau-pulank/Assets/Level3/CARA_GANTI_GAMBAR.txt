@@ -1,0 +1,25 @@
+CARA MENGGANTI GAMBAR OBJEK LEVEL 3 (untuk Farisi)
+
+Semua gambar di folder ini masih PLACEHOLDER. Posisi objek diacak saat game jalan,
+tetapi tampilannya diambil dari scene di folder Scene/. Ada dua cara mengganti gambar:
+
+CARA 1 (paling mudah) - timpa file PNG-nya dengan nama yang SAMA:
+  patung.png                      -> Scene/karya_patung.tscn
+  lukisan.png                     -> Scene/karya_lukisan.tscn
+  kertas_kode.png                 -> Scene/kertas_kode.tscn            (kertas kode yang bisa diambil)
+  kertas_clue_lantai.png          -> Scene/kertas_clue_lantai.tscn     (kertas clue di lantai)
+  kertas_clue_dinding_atas.png    -> Scene/kertas_clue_dinding_atas.tscn
+  kertas_clue_dinding_samping.png -> Scene/kertas_clue_dinding_samping.tscn
+Buka Godot sekali supaya gambar baru di-import. Selesai.
+
+CARA 2 - lewat scene: buka scene-nya, klik node "Gambar" (Sprite2D), ganti Texture di Inspector.
+
+Catatan ukuran (placeholder): patung 16x32 (ukuran lemari), lukisan 20x16, kertas kode 12x8.
+Ukuran gambar baru boleh berbeda. Kalau tampilannya bergeser:
+  - Patung: titik (0,0) scene = KAKI patung (di sini yang dipakai untuk urutan tumpuk dengan pemain).
+    Atur posisi node "Gambar" agar kaki gambar menyentuh titik (0,0).
+  - Lukisan dan kertas: node "Gambar" berpusat di titik (0,0).
+  - Kotak tabrakan patung ada di node "Badan/Tabrakan", jangkauan tombol E di node "Jangkauan".
+  - Lukisan TIDAK punya "Badan" (menempel di dinding), jadi jangan menambahkannya.
+Ruangan (level3.tscn) menampilkan objek contoh di editor supaya tidak tampak kosong. Objek contoh itu
+dihapus otomatis saat game dijalankan, lalu diganti objek acak dengan scene yang sama.

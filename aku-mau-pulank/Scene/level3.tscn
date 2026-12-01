@@ -1,12 +1,16 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://bc0xdjepiwgk0"]
 
 [ext_resource type="PackedScene" uid="uid://bj41tt4yyxh3" path="res://Scene/player.tscn" id="1_mhtsl"]
 [ext_resource type="Texture2D" uid="uid://cic2k7fao03o4" path="res://Assets/Map/tileset.png" id="1_w51g1"]
 [ext_resource type="Texture2D" uid="uid://1gmtqsat4p6f" path="res://Assets/Map/walls.png" id="2_4jv7b"]
 [ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="3_03iqk"]
-
-[ext_resource type="Script" path="res://Code/level3_manager.gd" id="99_l3m"]
+[ext_resource type="Script" uid="uid://f3se8hp4wlei" path="res://Code/level3_manager.gd" id="99_l3m"]
 [ext_resource type="PackedScene" path="res://Scene/level4.tscn" id="100_l4"]
+[ext_resource type="PackedScene" path="res://Scene/karya_patung.tscn" id="101_pat"]
+[ext_resource type="PackedScene" path="res://Scene/karya_lukisan.tscn" id="102_luk"]
+[ext_resource type="PackedScene" path="res://Scene/kertas_kode.tscn" id="103_kod"]
+[ext_resource type="PackedScene" path="res://Scene/kertas_clue_lantai.tscn" id="104_cl"]
+[ext_resource type="PackedScene" path="res://Scene/kertas_clue_dinding_samping.tscn" id="105_cs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
 texture = ExtResource("1_w51g1")
@@ -171,3 +175,75 @@ tile_set = SubResource("TileSet_xrivr")
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
 zoom = Vector2(3, 3)
+
+[node name="PratinjauEditor" type="Node2D" parent="." unique_id=1544272659]
+
+[node name="Catatan" type="Label" parent="PratinjauEditor" unique_id=869103271]
+offset_left = -204.0
+offset_top = -178.0
+offset_right = 524.0
+offset_bottom = -155.0
+text = "PRATINJAU EDITOR: objek contoh ini dihapus otomatis saat game dijalankan. Posisi asli diacak."
+
+[node name="Patung1" parent="PratinjauEditor" unique_id=1547398964 instance=ExtResource("101_pat")]
+position = Vector2(-128, -44)
+
+[node name="Patung2" parent="PratinjauEditor" unique_id=2056801465 instance=ExtResource("101_pat")]
+position = Vector2(-42.6667, -44)
+
+[node name="Patung3" parent="PratinjauEditor" unique_id=1679891317 instance=ExtResource("101_pat")]
+position = Vector2(42.6667, -44)
+
+[node name="Patung4" parent="PratinjauEditor" unique_id=58423362 instance=ExtResource("101_pat")]
+position = Vector2(128, -44)
+
+[node name="Patung5" parent="PratinjauEditor" unique_id=944690306 instance=ExtResource("101_pat")]
+position = Vector2(-128, 20)
+
+[node name="Patung6" parent="PratinjauEditor" unique_id=2112655136 instance=ExtResource("101_pat")]
+position = Vector2(-42.6667, 20)
+
+[node name="Patung7" parent="PratinjauEditor" unique_id=975167892 instance=ExtResource("101_pat")]
+position = Vector2(42.6667, 20)
+
+[node name="Patung8" parent="PratinjauEditor" unique_id=342848177 instance=ExtResource("101_pat")]
+position = Vector2(128, 20)
+
+[node name="Lukisan1" parent="PratinjauEditor" unique_id=1750257923 instance=ExtResource("102_luk")]
+position = Vector2(-150, -110)
+
+[node name="Lukisan2" parent="PratinjauEditor" unique_id=433471583 instance=ExtResource("102_luk")]
+position = Vector2(-90, -110)
+
+[node name="Lukisan3" parent="PratinjauEditor" unique_id=607989251 instance=ExtResource("102_luk")]
+position = Vector2(-30, -110)
+
+[node name="Lukisan4" parent="PratinjauEditor" unique_id=1502342425 instance=ExtResource("102_luk")]
+position = Vector2(30, -110)
+
+[node name="Lukisan5" parent="PratinjauEditor" unique_id=869734619 instance=ExtResource("102_luk")]
+position = Vector2(90, -110)
+
+[node name="Lukisan6" parent="PratinjauEditor" unique_id=1211939411 instance=ExtResource("102_luk")]
+position = Vector2(150, -110)
+
+[node name="KertasKode1" parent="PratinjauEditor" unique_id=636077069 instance=ExtResource("103_kod")]
+position = Vector2(-176, -82)
+
+[node name="KertasKode2" parent="PratinjauEditor" unique_id=794474959 instance=ExtResource("103_kod")]
+position = Vector2(176, -82)
+
+[node name="KertasKode3" parent="PratinjauEditor" unique_id=1625509227 instance=ExtResource("103_kod")]
+position = Vector2(-176, 66)
+
+[node name="KertasKode4" parent="PratinjauEditor" unique_id=1911798087 instance=ExtResource("103_kod")]
+position = Vector2(0, 46)
+
+[node name="ClueLantai" parent="PratinjauEditor" unique_id=62724537 instance=ExtResource("104_cl")]
+position = Vector2(90, -20)
+
+[node name="ClueDindingKiri" parent="PratinjauEditor" unique_id=1316798990 instance=ExtResource("105_cs")]
+position = Vector2(-186, -30)
+
+[node name="ClueDindingKanan" parent="PratinjauEditor" unique_id=1447009216 instance=ExtResource("105_cs")]
+position = Vector2(186, 30)

@@ -1,0 +1,23 @@
+CARA MENGGANTI GAMBAR OBJEK LEVEL 4 (untuk Farisi)
+
+Semua gambar di folder ini masih PLACEHOLDER. Posisi objek diacak saat game jalan,
+tetapi tampilannya diambil dari scene di folder Scene/. Ada dua cara mengganti gambar:
+
+CARA 1 (paling mudah) - timpa file PNG-nya dengan nama yang SAMA:
+  miniatur.png          -> Scene/karya_miniatur.tscn          (miniatur di lantai, 16x32 seperti lemari)
+  lukisan.png           -> Scene/karya_lukisan_sejarah.tscn   (lukisan hologram di dinding, 20x16)
+  kardus.png            -> Scene/kardus.tscn                  (kardus berisi 15 potongan kertas, 18x12)
+  mesin.png             -> Scene/mesin.tscn                   (mesin BENAR/SALAH/TIDAK ADA, 18x22)
+  kertas_kategori.png   -> Scene/kertas_kategori.tscn         (kertas catatan kategori di sebelah mesin, 14x16)
+Buka Godot sekali supaya gambar baru di-import. Selesai.
+
+CARA 2 - lewat scene: buka scene-nya, klik node "Gambar" (Sprite2D), ganti Texture di Inspector.
+
+Ukuran gambar baru boleh berbeda. Kalau tampilannya bergeser:
+  - Miniatur: titik (0,0) scene = KAKI miniatur. Atur posisi node "Gambar" agar kaki gambar menyentuh (0,0).
+  - Lukisan: node "Gambar" berpusat di titik (0,0); lukisan TIDAK punya "Badan" (menempel di dinding).
+  - Kardus, mesin, kertas kategori: node "Badan/Tabrakan" = kotak yang menghalangi pemain,
+    node "Jangkauan" = area tombol E, node "Tulisan" (Label) = tulisan di atas objek (boleh diubah/dihapus).
+Ruangan (level4.tscn) menampilkan objek contoh di editor supaya tidak tampak kosong. Objek contoh itu
+dihapus otomatis saat game dijalankan, lalu diganti objek acak dengan scene yang sama.
+Pintu keluar tidak termasuk (dibuat oleh kode, sama seperti Level 3).

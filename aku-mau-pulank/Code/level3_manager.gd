@@ -44,6 +44,7 @@ var _jeda_toast := false
 @onready var _pemain: Node2D = $"Y-Sort/Player"
 
 func _ready() -> void:
+	_buang_pratinjau_editor()
 	var konf := _buat_konfigurasi(_muat_karya())
 	hasil = Level3Generator.buat(konf)
 	if not hasil.valid():
@@ -56,6 +57,15 @@ func _ready() -> void:
 	_bangun_karya()
 	_bangun_kertas()
 	_cetak_debug()
+
+# level3.tscn memuat objek contoh (node "PratinjauEditor": patung, lukisan, kertas di semua slot) supaya ruangan
+# tidak tampak kosong saat dibuka di editor. Saat game jalan objek contoh langsung dibuang, lalu objek
+# sungguhan dipasang acak memakai scene yang sama (Scene/karya_*.tscn dan Scene/kertas_*.tscn).
+func _buang_pratinjau_editor() -> void:
+	var pratinjau := get_node_or_null("PratinjauEditor")
+	if pratinjau != null:
+		remove_child(pratinjau)
+		pratinjau.free()
 
 # Muat SEMUA .tres di folder_karya (tangani akhiran .remap pada build ekspor).
 func _muat_karya() -> Array[ExhibitData]:

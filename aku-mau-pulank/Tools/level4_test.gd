@@ -15,6 +15,7 @@ func _ready() -> void:
 	_uji_negatif(pool)
 	_uji_mesin(pool)
 	_uji_hardcore(pool)
+	await _uji_scene_objek(pool)
 	await _uji_scene()
 	print("\n=== SELESAI: %s ===" % ("SEMUA LULUS" if _gagal == 0 else "%d PEMERIKSAAN GAGAL" % _gagal))
 	get_tree().quit(0 if _gagal == 0 else 1)
@@ -434,3 +435,138 @@ func _inventori_berubah() -> bool:
 		if s != null:
 			return true
 	return false
+
+# ------------------------------------------------------------------ D: objek Level 4 sebagai scene (untuk Farisi)
+
+const SCENE_OBJEK := {
+	"res://Scene/karya_miniatur.tscn": "miniatur",
+	"res://Scene/karya_lukisan_sejarah.tscn": "lukisan",
+	"res://Scene/kardus.tscn": "benda",
+	"res://Scene/mesin.tscn": "benda",
+	"res://Scene/kertas_kategori.tscn": "benda",
+}
+
+func _uji_scene_objek(pool: Array[SejarahKaryaData]) -> void:
+	print("\n=== D. Objek Level 4 sebagai scene (Scene/karya_miniatur.tscn, karya_lukisan_sejarah, kardus, mesin, kertas_kategori) ===")
+	var semua_ok := true
+	for path in SCENE_OBJEK:
+		var paket := load(path) as PackedScene
+		if paket == null:
+			_cek(false, "scene ada dan bisa dimuat: %s" % path)
+			semua_ok = false
+			continue
+		var n := paket.instantiate()
+		var gambar := n.get_node_or_null("Gambar") as Sprite2D
+		var ok: bool = gambar != null and gambar.texture != null and n.get_node_or_null("Jangkauan") is CollisionShape2D \
+				and n is Interactable and n.collision_layer == 2 and n.collision_mask == 0
+		var punya_badan := false
+		for c in n.get_children():
+			if c is StaticBody2D:
+				punya_badan = true
+		if SCENE_OBJEK[path] == "lukisan":
+			ok = ok and not punya_badan   # lukisan menempel di dinding
+		else:
+			ok = ok and punya_badan and n.get_node_or_null("Badan/Tabrakan") is CollisionShape2D
+		if not ok:
+			semua_ok = false
+			print("  [masalah] ", path)
+		n.free()
+	_cek(semua_ok, "5 scene objek: node 'Gambar' bertekstur placeholder, 'Jangkauan', layer interaksi 2; semua punya 'Badan' kecuali lukisan")
+	var mesin_sc := (load("res://Scene/mesin.tscn") as PackedScene).instantiate()
+	var kat_sc := (load("res://Scene/kertas_kategori.tscn") as PackedScene).instantiate()
+	_cek((mesin_sc.get_node("Tulisan") as Label).text == "MESIN BENAR / SALAH / TIDAK ADA" and (kat_sc.get_node("Tulisan") as Label).text == "KATEGORI", "tulisan mesin dan kertas kategori ada di scene (node 'Tulisan', bisa diubah di editor)")
+	mesin_sc.free()
+	kat_sc.free()
+	var png_ok := true
+	for nama in ["miniatur", "lukisan", "kardus", "mesin", "kertas_kategori"]:
+		if not ResourceLoader.exists("res://Assets/Level4/%s.png" % nama):
+			png_ok = false
+	_cek(png_ok, "kelima PNG placeholder ada di Assets/Level4/ (Farisi tinggal menimpa file yang sama)")
+	var tex_min := load("res://Assets/Level4/miniatur.png") as Texture2D
+	_cek(tex_min.get_width() == 16 and tex_min.get_height() == 32, "placeholder miniatur berukuran 16x32 (ukuran lemari Level 1)")
+
+	# gambar per karya (.tres) tetap bisa menimpa gambar scene, dengan tinggi tampilan sama
+	var img := Image.create(32, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color.RED)
+	var tex := ImageTexture.create_from_image(img)
+	var d_min := SejarahKaryaData.new()
+	d_min.id = &"uji_miniatur"
+	d_min.tipe = SejarahKaryaData.Tipe.MINIATUR
+	d_min.judul = "Uji"
+	d_min.texture = tex
+	var km := SejarahKarya.buat(d_min, Vector2(10, 20), null)
+	var gm := km.get_node("Gambar") as Sprite2D
+	_cek(gm.texture == tex and is_equal_approx(gm.texture.get_height() * gm.scale.y, 32.0) and is_equal_approx(gm.position.y, -16.0), "texture karya menimpa gambar miniatur: tinggi tampilan tetap 32 px, kaki di titik (0,0)")
+	_cek(km.position == Vector2(10, 20) and km.interact_name == "Periksa Miniatur" and km.get_node_or_null("Badan") != null, "miniatur dari scene: posisi, interact_name, dan Badan benar")
+	km.free()
+	var d_luk := SejarahKaryaData.new()
+	d_luk.id = &"uji_lukisan"
+	d_luk.tipe = SejarahKaryaData.Tipe.LUKISAN
+	d_luk.judul = "Uji"
+	d_luk.texture = tex
+	var kl := SejarahKarya.buat(d_luk, Vector2.ZERO, null)
+	var gl := kl.get_node("Gambar") as Sprite2D
+	_cek(is_equal_approx(gl.texture.get_height() * gl.scale.y, 16.0) and kl.interact_name == "Periksa Lukisan" and kl.get_node_or_null("Badan") == null, "lukisan dari scene: tinggi tampilan 16 px, tanpa StaticBody2D")
+	kl.free()
+
+	# kardus dari scene: setelah diambil jadi 'Kardus kosong' dan redup
+	var hasil_uji := SejarahGenerator.buat(SejarahGenerator.konfigurasi_standar(pool, 3))
+	var logika_uji := SejarahMesinLogika.new(hasil_uji.potongan, 3)
+	var kardus_uji := SejarahKardus.buat(Vector2(0, 0), logika_uji)
+	add_child(kardus_uji)
+	kardus_uji.interact()
+	_cek(kardus_uji.interact_name == "Kardus kosong" and (kardus_uji.get_node("Gambar") as Sprite2D).modulate != Color.WHITE and logika_uji.jumlah_tumpukan() == SejarahData.JUMLAH_POTONGAN, "kardus dari scene: diambil -> 'Kardus kosong', gambar meredup, 15 potongan di tumpukan")
+	kardus_uji.free()
+
+	# objek contoh di editor: ada saat scene dimuat, dibuang otomatis saat game jalan
+	var lvl := (load("res://Scene/level4.tscn") as PackedScene).instantiate()
+	var pratinjau := lvl.get_node_or_null("PratinjauEditor")
+	var n_min := 0
+	var n_luk := 0
+	var n_kardus := 0
+	var n_mesin := 0
+	var n_kat := 0
+	var posisi_ok := true
+	if pratinjau != null:
+		var slot_lantai := SejarahGenerator.slot_grid(SejarahData.AREA_LANTAI, SejarahData.KOLOM_LANTAI, SejarahData.BARIS_LANTAI)
+		var slot_dinding := SejarahGenerator.slot_garis(SejarahData.GARIS_DINDING_Y, SejarahData.RENTANG_X_DINDING, SejarahData.JUMLAH_SLOT_DINDING)
+		for c in pratinjau.get_children():
+			var sf: String = c.scene_file_path
+			var pos: Vector2 = (c as Node2D).position if c is Node2D else Vector2.ZERO
+			if sf.ends_with("karya_miniatur.tscn"):
+				n_min += 1
+				var ada := false
+				for s in slot_lantai:
+					if pos.distance_to(s) < 0.01:
+						ada = true
+				posisi_ok = posisi_ok and ada
+			elif sf.ends_with("karya_lukisan_sejarah.tscn"):
+				n_luk += 1
+				var ada2 := false
+				for s in slot_dinding:
+					if pos.distance_to(s) < 0.01:
+						ada2 = true
+				posisi_ok = posisi_ok and ada2
+			elif sf.ends_with("kardus.tscn"):
+				n_kardus += 1
+			elif sf.ends_with("mesin.tscn"):
+				n_mesin += 1
+				posisi_ok = posisi_ok and pos.distance_to(SejarahData.POSISI_MESIN) < 0.01
+			elif sf.ends_with("kertas_kategori.tscn"):
+				n_kat += 1
+				posisi_ok = posisi_ok and pos.distance_to(SejarahData.POSISI_KERTAS_KATEGORI) < 0.01
+	_cek(pratinjau != null and n_min == 8 and n_luk == 6 and n_kardus >= 1 and n_mesin == 1 and n_kat == 1, "level4.tscn memuat objek contoh untuk editor: %d miniatur, %d lukisan, %d kardus, %d mesin, %d kertas kategori" % [n_min, n_luk, n_kardus, n_mesin, n_kat])
+	_cek(posisi_ok, "posisi objek contoh tepat di slot lantai/dinding dan titik mesin/kertas kategori yang dipakai game")
+	add_child(lvl)
+	lvl.next_scene = null
+	await _tunggu(3)
+	_cek(lvl.get_node_or_null("PratinjauEditor") == null, "saat game jalan, objek contoh dihapus otomatis")
+	_cek(get_tree().get_nodes_in_group("sejarah_karya").size() == 7 and get_tree().get_nodes_in_group("sejarah_kardus").size() == 1 and get_tree().get_nodes_in_group("sejarah_mesin").size() == 1 and get_tree().get_nodes_in_group("sejarah_kertas_kategori").size() == 1, "hanya objek acak yang tersisa: 7 karya, 1 kardus, 1 mesin, 1 kertas kategori")
+	var dari_scene := true
+	for g in ["sejarah_karya", "sejarah_kardus", "sejarah_mesin", "sejarah_kertas_kategori"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if n.scene_file_path == "":
+				dari_scene = false
+	_cek(dari_scene, "semua objek acak di level berasal dari scene, bukan dirakit dari kode")
+	lvl.queue_free()
+	await _tunggu()
