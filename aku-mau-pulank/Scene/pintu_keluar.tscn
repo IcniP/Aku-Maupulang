@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="1_obj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pintu"]
+atlas = ExtResource("1_obj")
+region = Rect2(0, 32, 16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pintu"]
+size = Vector2(24, 24)
+
+[sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
+font_size = 7
+font_color = Color(1, 1, 1, 1)
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+
+[node name="PintuKeluar" type="Node2D"]
+
+[node name="Pintu" type="StaticBody2D" parent="."]
+
+[node name="Gambar" type="Sprite2D" parent="Pintu"]
+position = Vector2(0, -4)
+texture = SubResource("AtlasTexture_pintu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu"]
+shape = SubResource("RectangleShape2D_pintu")
+
+[node name="Tulisan" type="Label" parent="."]
+z_index = 5
+offset_left = -32.0
+offset_top = -44.0
+offset_right = 32.0
+offset_bottom = -20.0
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "PINTU - menuju level berikutnya"
+label_settings = SubResource("LabelSettings_tulisan")

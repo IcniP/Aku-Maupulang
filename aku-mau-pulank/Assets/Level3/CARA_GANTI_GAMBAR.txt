@@ -10,6 +10,8 @@ CARA 1 (paling mudah) - timpa file PNG-nya dengan nama yang SAMA:
   kertas_clue_lantai.png          -> Scene/kertas_clue_lantai.tscn     (kertas clue di lantai)
   kertas_clue_dinding_atas.png    -> Scene/kertas_clue_dinding_atas.tscn
   kertas_clue_dinding_samping.png -> Scene/kertas_clue_dinding_samping.tscn
+  (Panel kode & pintu keluar juga sudah berupa scene: Scene/panel_kode.tscn & Scene/pintu_keluar.tscn,
+   memakai placeholder Sprite2D dari Assets/Map/object.png - tinggal ganti Texture pada node "Gambar".)
 Buka Godot sekali supaya gambar baru di-import. Selesai.
 
 CARA 2 - lewat scene: buka scene-nya, klik node "Gambar" (Sprite2D), ganti Texture di Inspector.

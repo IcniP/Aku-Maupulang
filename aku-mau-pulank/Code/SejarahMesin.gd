@@ -6,6 +6,7 @@ extends Interactable
 signal level_selesai
 
 const SCENE := "res://Scene/mesin.tscn"
+const SCENE_PINTU := "res://Scene/pintu_keluar.tscn"
 
 var logika: SejarahMesinLogika
 var pintu: Node2D                       # node pintu (punya anak "Pintu/CollisionShape2D")
@@ -14,25 +15,11 @@ var tampilkan_jumlah_salah := false     # diisi manager dari @export
 var terbuka := false
 var _bentuk: CollisionShape2D
 
-# Pintu placeholder: kotak berwarna + StaticBody2D yang menghalangi, dengan tulisan penanda.
+# Pintu dari scene Scene/pintu_keluar.tscn (Sprite2D placeholder memakai object.png).
 static func buat_pintu(pos: Vector2) -> Node2D:
-	var n := Node2D.new()
+	var n := (load(SCENE_PINTU) as PackedScene).instantiate() as Node2D
 	n.name = "PintuKeluar"
 	n.position = pos
-	var badan := StaticBody2D.new()
-	badan.name = "Pintu"
-	n.add_child(badan)
-	var kotak := Polygon2D.new()
-	kotak.color = Color(0.3, 0.2, 0.1)
-	kotak.polygon = PackedVector2Array([Vector2(-12, -12), Vector2(12, -12), Vector2(12, 12), Vector2(-12, 12)])
-	badan.add_child(kotak)
-	var bentuk := CollisionShape2D.new()
-	bentuk.name = "CollisionShape2D"
-	var persegi := RectangleShape2D.new()
-	persegi.size = Vector2(24, 24)
-	bentuk.shape = persegi
-	badan.add_child(bentuk)
-	n.add_child(tulisan("PINTU - menuju level berikutnya", Vector2(-26, -44), 52))
 	return n
 
 static func buat(pos: Vector2, logika_mesin: SejarahMesinLogika, pintu_node: Node2D, panel_ui: SejarahUI) -> SejarahMesin:

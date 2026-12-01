@@ -20,4 +20,4 @@ Ukuran gambar baru boleh berbeda. Kalau tampilannya bergeser:
     node "Jangkauan" = area tombol E, node "Tulisan" (Label) = tulisan di atas objek (boleh diubah/dihapus).
 Ruangan (level4.tscn) menampilkan objek contoh di editor supaya tidak tampak kosong. Objek contoh itu
 dihapus otomatis saat game dijalankan, lalu diganti objek acak dengan scene yang sama.
-Pintu keluar tidak termasuk (dibuat oleh kode, sama seperti Level 3).
+Pintu keluar juga sudah berupa scene (Scene/pintu_keluar.tscn) dengan Sprite2D placeholder dari Assets/Map/object.png.

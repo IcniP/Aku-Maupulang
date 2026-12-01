@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://Scene/kertas_kode.tscn" id="103_kod"]
 [ext_resource type="PackedScene" path="res://Scene/kertas_clue_lantai.tscn" id="104_cl"]
 [ext_resource type="PackedScene" path="res://Scene/kertas_clue_dinding_samping.tscn" id="105_cs"]
+[ext_resource type="PackedScene" path="res://Scene/panel_kode.tscn" id="106_pk"]
+[ext_resource type="PackedScene" path="res://Scene/pintu_keluar.tscn" id="107_pk2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
 texture = ExtResource("1_w51g1")
@@ -247,3 +249,9 @@ position = Vector2(-186, -30)
 
 [node name="ClueDindingKanan" parent="PratinjauEditor" unique_id=1447009216 instance=ExtResource("105_cs")]
 position = Vector2(186, 30)
+
+[node name="PanelKode" parent="PratinjauEditor" instance=ExtResource("106_pk")]
+position = Vector2(104, 84)
+
+[node name="PintuKeluar" parent="PratinjauEditor" instance=ExtResource("107_pk2")]
+position = Vector2(150, 84)

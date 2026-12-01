@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Scene/kardus.tscn" id="103_kar"]
 [ext_resource type="PackedScene" path="res://Scene/mesin.tscn" id="104_mes"]
 [ext_resource type="PackedScene" path="res://Scene/kertas_kategori.tscn" id="105_kat"]
+[ext_resource type="PackedScene" path="res://Scene/pintu_keluar.tscn" id="106_pintu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
 texture = ExtResource("1_w51g1")
@@ -240,3 +241,6 @@ position = Vector2(100, 84)
 
 [node name="KertasKategori" parent="PratinjauEditor" instance=ExtResource("105_kat")]
 position = Vector2(58, 84)
+
+[node name="PintuKeluar" parent="PratinjauEditor" instance=ExtResource("106_pintu")]
+position = Vector2(150, 84)
