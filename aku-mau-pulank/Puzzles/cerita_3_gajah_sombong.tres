@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AksaraPuzzle" format=3]
+
+[ext_resource type="Script" uid="uid://cl4s4r7nyv1h1" path="res://Code/AksaraPuzzle.gd" id="1"]
+[ext_resource type="Script" uid="uid://b8xf15tv7wky8" path="res://Code/StoryBoard.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Level2/cerita3_cerita.png" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Level2/cerita3_soal1.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Level2/cerita3_soal2.png" id="5"]
+
+[sub_resource type="Resource" id="board1"]
+script = ExtResource("2")
+title = "Kisah Gajah yang Sombong"
+image = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+script_name = "Cerita 3 — Kisah Gajah yang Sombong"
+boards = [SubResource("board1")]
+question_images = Array[Texture2D]([ExtResource("4"), ExtResource("5")])
+question_answers = PackedStringArray("landak", "harimau")

@@ -17,6 +17,7 @@ const REQUIRED_PER_REGION := 2
 
 var pintu: Node2D
 var _keluar_aktif := false
+var _sedang_pindah := false
 var _jeda_toast := false
 
 @onready var _ysort: Node2D = $"Y-Sort"
@@ -43,8 +44,15 @@ func _ready() -> void:
 	for i in REQUIRED_PER_REGION:
 		required_items.append(region_items[i])
 
-	pintu = PintuKeluar.buat_pintu_terkunci(posisi_pintu, "PINTU - Level 2")
-	_ysort.add_child(pintu)
+	pintu = PintuKeluar.cari_pintu(self)
+	if pintu != null:
+		posisi_pintu = pintu.global_position
+		var lbl := pintu.get_node_or_null("Tulisan") as Label
+		if lbl != null:
+			lbl.text = "PINTU - Level 2"
+	else:
+		pintu = PintuKeluar.buat_pintu_terkunci(posisi_pintu, "PINTU - Level 2")
+		_ysort.add_child(pintu)
 
 	for m in get_tree().get_nodes_in_group("meja"):
 		m.set_required(required_items)
@@ -70,10 +78,17 @@ func _on_puzzle_solved() -> void:
 		return
 	_keluar_aktif = true
 	if pintu != null:
-		pintu.get_node("Pintu/CollisionShape2D").set_deferred("disabled", true)
-		pintu.hide()
+		var col := pintu.get_node_or_null("Pintu/CollisionShape2D") as CollisionShape2D
+		if col != null:
+			col.set_deferred("disabled", true)
+		var lbl := pintu.get_node_or_null("Tulisan") as Label
+		if lbl != null:
+			lbl.text = "LANJUT -> Level 2 (E)"
+		var interaksi := pintu.get_node_or_null("Interaksi")
+		if interaksi != null and interaksi.has_method("buka"):
+			interaksi.buka(pindah_level, "Masuk ke Level 2")
 	level_selesai.emit()
-	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "LANJUT -> Level 2", _on_masuk_pintu)
+	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "", _on_masuk_pintu, false)
 	add_child(pemicu)
 
 func _on_masuk_pintu(body: Node2D) -> void:
@@ -82,11 +97,14 @@ func _on_masuk_pintu(body: Node2D) -> void:
 	pindah_level()
 
 func pindah_level() -> void:
+	if _sedang_pindah:
+		return
 	if next_scene == null:
 		if not _jeda_toast:
 			_jeda_toast = true
 			InventoryUI.show_message("Level berikutnya belum tersedia")
 			get_tree().create_timer(2.5).timeout.connect(func() -> void: _jeda_toast = false)
 		return
+	_sedang_pindah = true
 	Inventory.clear()
 	get_tree().change_scene_to_packed.call_deferred(next_scene)

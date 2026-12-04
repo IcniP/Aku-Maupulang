@@ -1,8 +1,15 @@
 class_name PintuKeluar
 extends RefCounted
-# Helper bersama untuk pintu terkunci dan hitbox/portal keluar menuju level berikutnya.
+# Helper bersama untuk object pintu tunggal (Scene/pintu_keluar.tscn) yang memiliki dua hitbox:
+# 1. Pintu/CollisionShape2D (StaticBody2D collision fisik)
+# 2. Interaksi/CollisionShape2D (Area2D deteksi range interaksi player)
 
 const SCENE_PINTU := "res://Scene/pintu_keluar.tscn"
+
+static func cari_pintu(root: Node) -> Node2D:
+	if root == null:
+		return null
+	return root.find_child("PintuKeluar", true, false) as Node2D
 
 static func buat_pintu_terkunci(pos: Vector2, label_teks: String) -> Node2D:
 	var n := (load(SCENE_PINTU) as PackedScene).instantiate() as Node2D
@@ -13,33 +20,22 @@ static func buat_pintu_terkunci(pos: Vector2, label_teks: String) -> Node2D:
 		lbl.text = label_teks
 	return n
 
-static func buat_pemicu_keluar(pos: Vector2, label_teks: String, on_body_entered: Callable) -> Area2D:
+# Pemicu keluar tanpa sprite pintu kedua (hanya hitbox ambang + label opsional bila pintu disembunyikan).
+static func buat_pemicu_keluar(pos: Vector2, label_teks: String, on_body_entered: Callable, tampilkan_label: bool = true) -> Area2D:
 	var pemicu := Area2D.new()
 	pemicu.name = "PemicuKeluar"
 	pemicu.collision_layer = 0
 	pemicu.collision_mask = 1   # layer pemain
 	pemicu.position = pos
 
-	# Ambang pintu terbuka bercahaya lembut
-	var cahaya := Polygon2D.new()
-	cahaya.color = Color(0.28, 0.78, 0.45, 0.38)
-	cahaya.polygon = PackedVector2Array([Vector2(-13, -13), Vector2(13, -13), Vector2(13, 13), Vector2(-13, 13)])
-	cahaya.z_index = -1
-	pemicu.add_child(cahaya)
-
-	var inti := Polygon2D.new()
-	inti.color = Color(0.95, 0.84, 0.48, 0.55)
-	inti.polygon = PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
-	inti.z_index = -1
-	pemicu.add_child(inti)
-
-	pemicu.add_child(buat_label_dunia(label_teks, Vector2(-36, -32), 72, Color(0.98, 0.92, 0.65, 1.0)))
-
 	var bentuk := CollisionShape2D.new()
 	var kotak := RectangleShape2D.new()
 	kotak.size = Vector2(28, 28)
 	bentuk.shape = kotak
 	pemicu.add_child(bentuk)
+
+	if tampilkan_label and not label_teks.is_empty():
+		pemicu.add_child(buat_label_dunia(label_teks, Vector2(-36, -32), 72, Color(0.98, 0.92, 0.65, 1.0)))
 
 	pemicu.body_entered.connect(on_body_entered)
 	return pemicu

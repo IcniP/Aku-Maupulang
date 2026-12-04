@@ -16,7 +16,10 @@ func interact() -> void:
 	await StoryUI.closed
 
 func try_answer(text: String) -> bool:
-	if not puzzle.answers.has(text.strip_edges().to_lower()):
+	return try_answers(PackedStringArray([text]))
+
+func try_answers(user_answers: PackedStringArray) -> bool:
+	if puzzle == null or not puzzle.check_answers(user_answers):
 		return false
 	is_open = true
 	is_interactable = false
