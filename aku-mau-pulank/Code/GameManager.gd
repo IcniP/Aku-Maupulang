@@ -5,6 +5,7 @@ extends CanvasLayer
 enum Mode { NORMAL, HARD }
 
 const HARD_TIME_LIMIT := 600.0  # 10 menit
+var game_over_return_delay := 2.5  # jeda sebelum otomatis kembali ke Main Menu saat kalah
 const SETTINGS_PATH := "user://settings.cfg"
 const MAIN_MENU_SCENE := "res://Scene/main_menu.tscn"
 const LEVEL_1_SCENE := "res://Scene/game.tscn"
@@ -73,7 +74,7 @@ func _process(delta: float) -> void:
 	if cs != _last_scene:
 		_sync_scene(cs)
 
-	if _in_gameplay and is_run_active and not get_tree().paused and not is_game_over and not is_victory:
+	if _in_gameplay and is_run_active and not is_paused_menu and not is_game_over and not is_victory:
 		elapsed_time += delta
 		if mode == Mode.HARD:
 			time_remaining = maxf(0.0, time_remaining - delta)
@@ -121,6 +122,7 @@ func complete_game() -> void:
 	if mode == Mode.HARD:
 		stats += "\nSisa waktu: %s" % format_time(time_remaining)
 	_end_stats.text = stats
+	_end_retry_btn.visible = true
 	_end_retry_btn.text = "Main Lagi"
 	_backdrop.visible = true
 	_end_panel.visible = true
@@ -135,14 +137,20 @@ func trigger_game_over() -> void:
 	InventoryUI.close()
 	StoryUI.close()
 	_close_level_uis()
-	_end_title.text = "Waktu Habis!"
+	_end_title.text = "Yah tertangkap"
 	_end_title.add_theme_color_override("font_color", UITheme.TEXT_DANGER)
-	_end_subtitle.text = "Kamu tidak berhasil menyelesaikan seluruh ruangan dalam 10 menit."
+	_end_subtitle.text = "Waktu 10 menit habis sebelum semua level selesai. Kembali ke Menu Utama..."
 	_end_stats.text = "Mode: Hard (10 Menit)\nTerhenti di: %s" % _level_label.text
-	_end_retry_btn.text = "Coba Lagi (Hard)"
+	_end_retry_btn.visible = false
 	_backdrop.visible = true
 	_end_panel.visible = true
 	get_tree().paused = true
+	_auto_return_to_menu()
+
+func _auto_return_to_menu() -> void:
+	await get_tree().create_timer(game_over_return_delay, true).timeout
+	if is_game_over:
+		return_to_main_menu()
 
 # ---------------------------------------------------------------- Pause (Esc)
 
@@ -340,10 +348,10 @@ func _build_hud() -> void:
 	left_row.add_theme_constant_override("separation", 14)
 	left_pill.add_child(left_row)
 
-	_level_label = UITheme.make_title("Level 1", 15, true)
+	_level_label = UITheme.make_title("Level 1", 15, true, false)
 	left_row.add_child(_level_label)
 
-	_mode_label = UITheme.make_body("[Esc] Jeda", 13, true, true)
+	_mode_label = UITheme.make_body("[Esc] Jeda", 13, true, true, false)
 	left_row.add_child(_mode_label)
 
 	# Kanan atas: Timer Mode Hard
@@ -357,7 +365,7 @@ func _build_hud() -> void:
 	_timer_panel.visible = false
 	_hud_root.add_child(_timer_panel)
 
-	_timer_label = UITheme.make_title("WAKTU  10:00", 18, true)
+	_timer_label = UITheme.make_title("WAKTU  10:00", 18, true, false)
 	_timer_panel.add_child(_timer_label)
 
 func _build_overlays() -> void:

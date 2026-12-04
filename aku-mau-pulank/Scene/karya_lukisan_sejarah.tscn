@@ -7,8 +7,10 @@
 size = Vector2(40, 52)
 
 [sub_resource type="LabelSettings" id="LabelSettings_penanda"]
-font_size = 7
-font_color = Color(0.1, 0.65, 0.2, 1)
+font_size = 28
+font_color = Color(0.1, 0.75, 0.25, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
 
 [node name="KaryaLukisanSejarah" type="Area2D"]
 z_index = 1
@@ -25,10 +27,13 @@ shape = SubResource("RectangleShape2D_jangkauan")
 
 [node name="Penanda" type="Label" parent="."]
 visible = false
+texture_filter = 2
 z_index = 5
-offset_left = -2.0
-offset_top = -24
-offset_right = 6.0
-offset_bottom = -14
+offset_left = -4.0
+offset_top = -24.0
+offset_right = 28.0
+offset_bottom = 16.0
+scale = Vector2(0.25, 0.25)
 text = "v"
 label_settings = SubResource("LabelSettings_penanda")
+horizontal_alignment = 1

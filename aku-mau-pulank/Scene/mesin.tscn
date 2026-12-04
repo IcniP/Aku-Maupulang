@@ -10,9 +10,9 @@ size = Vector2(16, 8)
 radius = 26.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
-font_size = 7
+font_size = 28
 font_color = Color(1, 1, 1, 1)
-outline_size = 3
+outline_size = 8
 outline_color = Color(0, 0, 0, 1)
 
 [node name="Mesin" type="Area2D"]
@@ -25,11 +25,13 @@ position = Vector2(0, -3)
 texture = ExtResource("2_tex")
 
 [node name="Tulisan" type="Label" parent="."]
+texture_filter = 2
 z_index = 5
-offset_left = -24.0
-offset_top = -62.0
-offset_right = 24.0
-offset_bottom = -52.0
+offset_left = -28.0
+offset_top = -54.0
+offset_right = 196.0
+offset_bottom = 86.0
+scale = Vector2(0.25, 0.25)
 horizontal_alignment = 1
 autowrap_mode = 3
 text = "MESIN BENAR / SALAH / TIDAK ADA"

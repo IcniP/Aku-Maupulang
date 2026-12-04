@@ -10,9 +10,9 @@ region = Rect2(0, 32, 16, 32)
 size = Vector2(24, 24)
 
 [sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
-font_size = 7
+font_size = 28
 font_color = Color(1, 1, 1, 1)
-outline_size = 3
+outline_size = 8
 outline_color = Color(0, 0, 0, 1)
 
 [node name="PintuKeluar" type="Node2D"]
@@ -27,11 +27,13 @@ texture = SubResource("AtlasTexture_pintu")
 shape = SubResource("RectangleShape2D_pintu")
 
 [node name="Tulisan" type="Label" parent="."]
+texture_filter = 2
 z_index = 5
-offset_left = -32.0
+offset_left = -36.0
 offset_top = -44.0
-offset_right = 32.0
-offset_bottom = -20.0
+offset_right = 252.0
+offset_bottom = 52.0
+scale = Vector2(0.25, 0.25)
 horizontal_alignment = 1
 autowrap_mode = 3
 text = "PINTU - menuju level berikutnya"

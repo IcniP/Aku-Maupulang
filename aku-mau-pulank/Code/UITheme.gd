@@ -119,14 +119,17 @@ static func get_theme() -> Theme:
 
 static func style_parchment_panel(p: PanelContainer, pad_x: int = 22, pad_y: int = 18) -> void:
 	p.theme = get_theme()
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	p.add_theme_stylebox_override("panel", make_box(CARD_BG, BORDER_WOOD, 2, 14, pad_x, pad_y, 14))
 
 static func style_dark_panel(p: PanelContainer, pad_x: int = 26, pad_y: int = 22) -> void:
 	p.theme = get_theme()
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	p.add_theme_stylebox_override("panel", make_box(BG_MENU, BORDER_GOLD, 2, 14, pad_x, pad_y, 16))
 
 static func style_hud_pill(p: PanelContainer, border: Color = BORDER_GOLD) -> void:
 	p.theme = get_theme()
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	p.add_theme_stylebox_override("panel", make_box(BG_DARK, border, 2, 10, 14, 8, 6))
 
 static func style_inner_box(p: PanelContainer, pad: int = 12, dark: bool = false) -> void:
@@ -136,6 +139,7 @@ static func style_inner_box(p: PanelContainer, pad: int = 12, dark: bool = false
 
 static func style_button(b: Button, variant: String = "secondary") -> void:
 	b.focus_mode = Control.FOCUS_NONE
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var normal_bg := ACCENT_SECONDARY
 	var hover_bg := ACCENT_SECONDARY_HOVER
@@ -190,18 +194,20 @@ static func make_backdrop() -> ColorRect:
 	r.visible = false
 	return r
 
-static func make_title(text: String, size: int = 22, dark_bg: bool = false) -> Label:
+static func make_title(text: String, size: int = 22, dark_bg: bool = false, wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", TEXT_GOLD if dark_bg else TEXT_DARK)
 	return l
 
-static func make_body(text: String, size: int = 15, muted: bool = false, dark_bg: bool = false) -> Label:
+static func make_body(text: String, size: int = 15, muted: bool = false, dark_bg: bool = false, wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	l.add_theme_font_size_override("font_size", size)
 	if dark_bg:
 		l.add_theme_color_override("font_color", TEXT_LIGHT_MUTED if muted else TEXT_LIGHT)

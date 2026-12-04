@@ -38,10 +38,10 @@ func _ready() -> void:
 
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	title_label = UITheme.make_title("", 22, false)
+	title_label = UITheme.make_title("", 22, false, false)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_label)
-	var esc_hint := UITheme.make_body("Esc untuk menutup", 13, true, false)
+	var esc_hint := UITheme.make_body("Esc untuk menutup", 13, true, false, false)
 	esc_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(esc_hint)
 	root.add_child(UITheme.make_divider(false))
@@ -120,8 +120,13 @@ func open_board(board: StoryBoard, font: Font) -> void:
 	for c in grid.get_children():
 		c.queue_free()
 	for i in mini(board.words.size(), board.meanings.size()):
-		grid.add_child(_label(board.words[i], 26, font))
-		grid.add_child(_label("=  " + board.meanings[i], 15))
+		var w_lbl := _label(board.words[i], 26, font)
+		w_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		grid.add_child(w_lbl)
+		var m_lbl := _label("=  " + board.meanings[i], 15)
+		m_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		m_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(m_lbl)
 	translation_label.text = "Arti kalimat: " + board.translation
 	explain_box.visible = true
 	door_box.visible = false

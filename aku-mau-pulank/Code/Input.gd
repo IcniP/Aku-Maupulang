@@ -14,16 +14,18 @@ func _physics_process(_delta: float) -> void:
 
 func update_animation(direction: Vector2) -> void:
 	if direction == Vector2.ZERO:
+		animated_sprite.flip_h = facing_direction == Vector2i.LEFT
 		match facing_direction:
-			Vector2i.RIGHT: animated_sprite.play("IdleRight")
-			Vector2i.LEFT: animated_sprite.play("IdleLeft")
+			Vector2i.RIGHT, Vector2i.LEFT: animated_sprite.play("IdleRight")
 			Vector2i.UP: animated_sprite.play("IdleUp")
 			Vector2i.DOWN: animated_sprite.play("IdleDown")
 		return
 
 	if abs(direction.x) > abs(direction.y):
 		facing_direction = Vector2i.RIGHT if direction.x > 0 else Vector2i.LEFT
-		animated_sprite.play("WalkRight" if direction.x > 0 else "WalkLeft")
+		animated_sprite.flip_h = facing_direction == Vector2i.LEFT
+		animated_sprite.play("WalkRight")
 	else:
 		facing_direction = Vector2i.DOWN if direction.y > 0 else Vector2i.UP
+		animated_sprite.flip_h = false
 		animated_sprite.play("WalkDown" if direction.y > 0 else "WalkUp")

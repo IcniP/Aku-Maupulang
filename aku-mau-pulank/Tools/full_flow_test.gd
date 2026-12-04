@@ -49,7 +49,13 @@ func _uji_main_menu_dan_setting() -> void:
 	get_tree().current_scene = menu
 	await _tunggu(4)
 	_cek(menu != null and menu.name == "MainMenu", "MainMenu dimuat")
-	_cek(menu.btn_normal != null and menu.btn_hard != null and menu.btn_settings != null, "Tombol Normal, Hard, dan Pengaturan tersedia")
+	_cek(menu.btn_play != null and menu.btn_normal != null and menu.btn_hard != null and menu.btn_settings != null, "Tombol Play, Normal, Hard, dan Pengaturan tersedia")
+	_cek(menu.menu_card.visible and not menu.mode_panel.visible, "Awalnya tampil kartu Main Menu, panel pilih mode tersembunyi")
+	menu.btn_play.pressed.emit()
+	await _tunggu(2)
+	_cek(menu.mode_panel.visible and not menu.menu_card.visible, "Klik Play membuka panel pilihan Normal / Hard Mode")
+	await _tekan_esc()
+	_cek(not menu.mode_panel.visible and menu.menu_card.visible, "Esc dari panel pilih mode kembali ke Main Menu")
 	_cek(not GameManager._hud_root.visible, "HUD gameplay tersembunyi di Main Menu")
 	_cek(not InventoryUI._hotbar_panel.visible, "Hotbar inventory tersembunyi di Main Menu")
 
@@ -174,6 +180,14 @@ func _uji_hard_mode_timer() -> void:
 	_cek(GameManager._timer_panel.visible, "HUD timer tampil di Mode Hard")
 	_cek(GameManager.time_remaining > 590.0 and GameManager.time_remaining <= 600.0, "Timer dimulai dari 10:00 (%.1fs)" % GameManager.time_remaining)
 
+	# Timer tetap berjalan saat panel puzzle (ransel/meja) terbuka
+	var meja_h = get_tree().get_nodes_in_group("meja")[0]
+	InventoryUI.open_backpack(meja_h)
+	var t_before_ui := GameManager.time_remaining
+	await _tunggu(6)
+	_cek(GameManager.time_remaining < t_before_ui, "Timer Hard tetap berjalan saat panel puzzle dibuka")
+	InventoryUI.close()
+
 	# Timer berhenti saat pause
 	GameManager.open_pause()
 	var t_paused := GameManager.time_remaining
@@ -181,12 +195,14 @@ func _uji_hard_mode_timer() -> void:
 	_cek(is_equal_approx(GameManager.time_remaining, t_paused), "Timer berhenti saat permainan dijeda")
 	GameManager.close_pause()
 
-	# Simulasi waktu hampir habis -> lewat 0 -> kalah
+	# Simulasi waktu hampir habis -> lewat 0 -> kalah ("Yah tertangkap") lalu otomatis balik ke Main Menu
+	GameManager.game_over_return_delay = 0.25
 	GameManager.time_remaining = 0.05
 	await _tunggu(8)
 	_cek(GameManager.is_game_over and not GameManager.is_victory, "Waktu habis memicu Game Over di Mode Hard")
-	_cek(GameManager._end_panel.visible and GameManager._end_title.text == "Waktu Habis!", "Layar 'Waktu Habis!' ditampilkan")
+	_cek(GameManager._end_panel.visible and GameManager._end_title.text == "Yah tertangkap", "Layar 'Yah tertangkap' ditampilkan")
 	_cek(get_tree().paused, "Game terjeda saat Game Over")
-	GameManager.return_to_main_menu()
+	await get_tree().create_timer(0.4, true).timeout
 	await _tunggu(6)
-	_cek(get_tree().current_scene != null and get_tree().current_scene.name == "MainMenu", "Tombol kembali ke Main Menu berfungsi")
+	_cek(get_tree().current_scene != null and get_tree().current_scene.name == "MainMenu", "Otomatis kembali ke Main Menu setelah 'Yah tertangkap'")
+	_cek(not get_tree().paused and not GameManager.is_game_over, "Pause dan status Game Over bersih saat tiba di Main Menu")

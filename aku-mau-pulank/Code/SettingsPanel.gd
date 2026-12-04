@@ -51,7 +51,7 @@ func _ready() -> void:
 	var fs_row := HBoxContainer.new()
 	fs_row.add_theme_constant_override("separation", 12)
 	root.add_child(fs_row)
-	var fs_label := UITheme.make_body("Mode Layar Penuh (Fullscreen)", 15, false, true)
+	var fs_label := UITheme.make_body("Mode Layar Penuh (Fullscreen)", 15, false, true, false)
 	fs_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fs_row.add_child(fs_label)
 	fullscreen_check = CheckButton.new()
@@ -67,10 +67,10 @@ func _ready() -> void:
 	root.add_child(vol_box)
 	var vol_header := HBoxContainer.new()
 	vol_box.add_child(vol_header)
-	var vol_lbl := UITheme.make_body("Volume Audio", 15, false, true)
+	var vol_lbl := UITheme.make_body("Volume Audio", 15, false, true, false)
 	vol_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vol_header.add_child(vol_lbl)
-	volume_value_label = UITheme.make_title("80%", 15, true)
+	volume_value_label = UITheme.make_title("80%", 15, true, false)
 	vol_header.add_child(volume_value_label)
 
 	volume_slider = HSlider.new()

@@ -10,9 +10,9 @@ size = Vector2(14, 6)
 radius = 20.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
-font_size = 7
+font_size = 28
 font_color = Color(1, 1, 1, 1)
-outline_size = 3
+outline_size = 8
 outline_color = Color(0, 0, 0, 1)
 
 [node name="KertasKategori" type="Area2D"]
@@ -25,11 +25,13 @@ position = Vector2(0, -6)
 texture = ExtResource("2_tex")
 
 [node name="Tulisan" type="Label" parent="."]
+texture_filter = 2
 z_index = 5
-offset_left = -18.0
+offset_left = -24.0
 offset_top = -26.0
-offset_right = 18.0
-offset_bottom = -16.0
+offset_right = 168.0
+offset_bottom = 14.0
+scale = Vector2(0.25, 0.25)
 horizontal_alignment = 1
 autowrap_mode = 3
 text = "KATEGORI"

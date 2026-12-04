@@ -5,7 +5,11 @@
 [ext_resource type="Texture2D" uid="uid://1gmtqsat4p6f" path="res://Assets/Map/walls.png" id="2_4jv7b"]
 [ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="3_03iqk"]
 [ext_resource type="PackedScene" uid="uid://debhd8lqgckwj" path="res://Scene/meja.tscn" id="5_ihreq"]
+[ext_resource type="Texture2D" uid="uid://bx6uf8gxf2tnl" path="res://Assets/Map/FancyMansion_Furniture/fancy_mansion_room_door_tiles.png" id="5_twwsd"]
+[ext_resource type="Texture2D" uid="uid://c8qjmt1ie4yit" path="res://Assets/Map/Modern tiles_Free/Interiors_free/32x32/Interiors_free_32x32.png" id="6_0ka5k"]
+[ext_resource type="Texture2D" uid="uid://d7ww771x2llh" path="res://Assets/Map/Garden_Planters/Garden_Planters_PlasticBucket.png" id="6_c6b8m"]
 [ext_resource type="PackedScene" uid="uid://csmuo6f04kxsg" path="res://Scene/lemari.tscn" id="6_thj8p"]
+[ext_resource type="Texture2D" uid="uid://maxp2s7w0xep" path="res://Assets/Map/Garden_Planters/Garden_Planters_RubberTire.png" id="7_0ka5k"]
 [ext_resource type="Script" uid="uid://iqkvtygfj0np" path="res://Code/lemari_randomizer.gd" id="99_rand"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
@@ -177,10 +181,46 @@ texture = ExtResource("3_03iqk")
 0:0/size_in_atlas = Vector2i(1, 2)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ha7wd"]
+texture = ExtResource("5_twwsd")
+13:18/size_in_atlas = Vector2i(4, 4)
+13:18/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cvvdq"]
+texture = ExtResource("6_0ka5k")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yjs1f"]
+texture = ExtResource("6_c6b8m")
+6:22/size_in_atlas = Vector2i(2, 2)
+6:22/0 = 0
+4:22/size_in_atlas = Vector2i(2, 2)
+4:22/0 = 0
+18:18/size_in_atlas = Vector2i(1, 2)
+18:18/0 = 0
+20:14/size_in_atlas = Vector2i(1, 2)
+20:14/0 = 0
+22:14/size_in_atlas = Vector2i(1, 2)
+22:14/0 = 0
+18:9/size_in_atlas = Vector2i(2, 3)
+18:9/0 = 0
+20:9/size_in_atlas = Vector2i(2, 3)
+20:9/0 = 0
+22:9/size_in_atlas = Vector2i(2, 3)
+22:9/0 = 0
+20:5/size_in_atlas = Vector2i(1, 3)
+20:5/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vyw1f"]
+texture = ExtResource("7_0ka5k")
+
 [sub_resource type="TileSet" id="TileSet_xrivr"]
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_03iqk")
 sources/1 = SubResource("TileSetAtlasSource_ihreq")
+sources/2 = SubResource("TileSetAtlasSource_ha7wd")
+sources/7 = SubResource("TileSetAtlasSource_yjs1f")
+sources/8 = SubResource("TileSetAtlasSource_vyw1f")
+sources/3 = SubResource("TileSetAtlasSource_cvvdq")
 
 [node name="Game" type="Node2D" unique_id=177279887]
 script = ExtResource("99_rand")
@@ -194,7 +234,7 @@ y_sort_enabled = true
 
 [node name="Walls&Object" type="TileMapLayer" parent="Y-Sort" unique_id=1919612644]
 y_sort_enabled = true
-tile_map_data = PackedByteArray("AAD5//v/AAABAAQAAAD6//v/AAACAAQAAAD7//v/AAABAAQAAAD8//v/AAACAAQAAAD9//v/AAABAAQAAAD+//v/AAACAAQAAAD///v/AAABAAQAAAAAAPv/AAACAAQAAAABAPv/AAABAAQAAAACAPv/AAACAAQAAAADAPv/AAABAAQAAAAEAPv/AAACAAQAAAAFAPv/AAADAAQAAAD4//v/AAAAAAQAAAD4//r/AAABAAYAAAAFAPr/AAACAAYAAAD4//z/AAABAAYAAAD4//3/AAABAAYAAAD4//7/AAABAAYAAAD4////AAABAAYAAAAFAPz/AAACAAYAAAAFAP3/AAACAAYAAAAFAP7/AAACAAYAAAAFAP//AAACAAYAAAAFAAAAAAACAAYAAAD4/wAAAAABAAYAAAD4/wEAAAABAAYAAAAFAAEAAAACAAYAAAD5/wMAAAABAAQAAAD6/wMAAAACAAQAAAD7/wMAAAABAAQAAAD8/wMAAAACAAQAAAD9/wMAAAABAAQAAAD+/wMAAAACAAQAAAD//wMAAAABAAQAAAAAAAMAAAACAAQAAAABAAMAAAABAAQAAAACAAMAAAACAAQAAAADAAMAAAABAAQAAAAEAAMAAAACAAQAAAAFAAMAAAADAAYAAAD4/wMAAAAAAAYAAAAFAAIAAAACAAYAAAD4/wIAAAABAAYAAAA=")
+tile_map_data = PackedByteArray("AAD5//v/AAABAAQAAAD6//v/AAACAAQAAAD7//v/AAABAAQAAAD8//v/AAACAAQAAAD9//v/AAABAAQAAAD+//v/AAACAAQAAAD///v/AAABAAQAAAAAAPv/AAACAAQAAAABAPv/AAABAAQAAAACAPv/AAACAAQAAAADAPv/AAABAAQAAAAEAPv/AAACAAQAAAAFAPv/AAADAAQAAAD4//v/AAAAAAQAAAD4//r/AAABAAYAAAAFAPr/AAACAAYAAAD4//z/AAABAAYAAAD4//3/AAABAAYAAAD4//7/AAABAAYAAAD4////AAABAAYAAAAFAPz/AAACAAYAAAAFAP3/AAACAAYAAAAFAP7/AAACAAYAAAAFAP//AAACAAYAAAAFAAAAAAACAAYAAAD4/wAAAAABAAYAAAD4/wEAAAABAAYAAAAFAAEAAAACAAYAAAD5/wMAAAABAAQAAAD6/wMAAAACAAQAAAD7/wMAAAABAAQAAAD8/wMAAAACAAQAAAD9/wMAAAABAAQAAAD+/wMAAAACAAQAAAD//wMAAAABAAQAAAAAAAMAAAACAAQAAAABAAMAAAABAAQAAAACAAMAAAACAAQAAAADAAMAAAABAAQAAAAEAAMAAAACAAQAAAAFAAMAAAADAAYAAAD4/wMAAAAAAAYAAAAFAAIAAAACAAYAAAD4/wIAAAABAAYAAAD5/wEABwAGABYAAAAEAAEABwAGABYAAAAEAP//BwAUAA4AAAD5////BwASABIAAAA=")
 tile_set = SubResource("TileSet_xrivr")
 
 [node name="Player" parent="Y-Sort" unique_id=1086605078 instance=ExtResource("1_mhtsl")]

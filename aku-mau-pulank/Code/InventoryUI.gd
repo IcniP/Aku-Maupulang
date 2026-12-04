@@ -72,7 +72,7 @@ func _ready() -> void:
 		bar.add_child(b)
 		hud_slots.append(b)
 
-	var hotbar_hint := UITheme.make_body("[1-3] Pilih Slot   •   [I] Buka Ransel", 11, true, true)
+	var hotbar_hint := UITheme.make_body("[1-3] Pilih Slot   •   [I] Buka Ransel", 12, true, true, false)
 	hotbar_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hotbar_col.add_child(hotbar_hint)
 
@@ -96,10 +96,10 @@ func _ready() -> void:
 
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	_title_label = UITheme.make_title("Ransel", 22, false)
+	_title_label = UITheme.make_title("Ransel", 22, false, false)
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
-	var shortcut_lbl := UITheme.make_body("I / Esc untuk menutup", 13, true, false)
+	var shortcut_lbl := UITheme.make_body("I / Esc untuk menutup", 13, true, false, false)
 	shortcut_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(shortcut_lbl)
 	root.add_child(UITheme.make_divider(false))
@@ -138,7 +138,7 @@ func _ready() -> void:
 	var slot_col := VBoxContainer.new()
 	slot_col.add_theme_constant_override("separation", 8)
 	body.add_child(slot_col)
-	var bag_cap := UITheme.make_body("Slot Ransel", 13, true, false)
+	var bag_cap := UITheme.make_body("Slot Ransel", 13, true, false, false)
 	bag_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slot_col.add_child(bag_cap)
 	for i in Inventory.MAX_ITEMS:

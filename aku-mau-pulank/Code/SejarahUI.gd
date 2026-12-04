@@ -107,10 +107,10 @@ func _bangun_mesin() -> void:
 
 	var header := HBoxContainer.new()
 	kolom.add_child(header)
-	_judul_mesin = UITheme.make_title("Mesin Klasifikasi Sejarah", 21, false)
+	_judul_mesin = UITheme.make_title("Mesin Klasifikasi Sejarah", 21, false, false)
 	_judul_mesin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_judul_mesin)
-	_hitung_mesin = UITheme.make_body("", 14, true, false)
+	_hitung_mesin = UITheme.make_body("", 14, true, false, false)
 	_hitung_mesin.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(_hitung_mesin)
 	kolom.add_child(UITheme.make_divider(false))
@@ -152,10 +152,10 @@ func _bangun_tumpukan() -> void:
 
 	var header := HBoxContainer.new()
 	kolom.add_child(header)
-	var judul := UITheme.make_title("Tumpukan Potongan", 22, false)
+	var judul := UITheme.make_title("Tumpukan Potongan", 22, false, false)
 	judul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(judul)
-	var hint := UITheme.make_body("N / Esc untuk menutup", 13, true, false)
+	var hint := UITheme.make_body("N / Esc untuk menutup", 13, true, false, false)
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(hint)
 	kolom.add_child(UITheme.make_divider(false))

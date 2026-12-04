@@ -1,16 +1,20 @@
 extends Control
-# Main Menu: pilihan Normal, Hard (timer 10 menit), Pengaturan (layar & volume), dan Keluar.
+# Main Menu: tombol Play (membuka pilihan Normal / Hard 10 menit), Pengaturan (layar & volume), dan Keluar.
 
 var menu_card: PanelContainer
+var mode_panel: PanelContainer
 var settings_panel: SettingsPanel
+var btn_play: Button
 var btn_normal: Button
 var btn_hard: Button
+var btn_mode_back: Button
 var btn_settings: Button
 var btn_quit: Button
 
 func _ready() -> void:
 	get_tree().paused = false
 	theme = UITheme.get_theme()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# Latar gelap hangat museum
@@ -30,7 +34,19 @@ func _ready() -> void:
 	frame.add_theme_stylebox_override("panel", UITheme.make_box(Color.TRANSPARENT, Color(0.78, 0.60, 0.30, 0.32), 2, 16, 0, 0))
 	add_child(frame)
 
-	# Kartu menu utama
+	_build_main_card()
+	_build_mode_panel()
+
+	# Panel Pengaturan
+	settings_panel = SettingsPanel.new()
+	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	settings_panel.visible = false
+	settings_panel.closed.connect(_show_main)
+	add_child(settings_panel)
+
+func _build_main_card() -> void:
 	menu_card = PanelContainer.new()
 	menu_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	menu_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -58,21 +74,13 @@ func _ready() -> void:
 
 	col.add_child(UITheme.make_divider(true))
 
-	btn_normal = _make_mode_button(
-		"Normal",
-		"Bermain santai tanpa batas waktu",
+	btn_play = _make_mode_button(
+		"Play",
+		"Mulai permainan dan pilih tingkat kesulitan",
 		"primary",
-		func() -> void: GameManager.start_game(GameManager.Mode.NORMAL)
+		_open_mode_select
 	)
-	col.add_child(btn_normal)
-
-	btn_hard = _make_mode_button(
-		"Hard  •  10 Menit",
-		"Selesaikan semua level dalam 10 menit atau kalah",
-		"danger",
-		func() -> void: GameManager.start_game(GameManager.Mode.HARD)
-	)
-	col.add_child(btn_hard)
+	col.add_child(btn_play)
 
 	btn_settings = Button.new()
 	btn_settings.text = "Pengaturan  (Layar & Volume)"
@@ -94,14 +102,54 @@ func _ready() -> void:
 	controls_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(controls_hint)
 
-	# Panel Pengaturan
-	settings_panel = SettingsPanel.new()
-	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	settings_panel.visible = false
-	settings_panel.closed.connect(_close_settings)
-	add_child(settings_panel)
+func _build_mode_panel() -> void:
+	mode_panel = PanelContainer.new()
+	mode_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	mode_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	mode_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	mode_panel.custom_minimum_size = Vector2(460, 0)
+	mode_panel.visible = false
+	UITheme.style_dark_panel(mode_panel, 34, 28)
+	add_child(mode_panel)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	mode_panel.add_child(col)
+
+	var title := UITheme.make_title("Pilih Mode Permainan", 26, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(title)
+
+	var sub := UITheme.make_body("Pilih mode sebelum memulai petualangan dari Level 1 hingga Level 4.", 14, true, true)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(sub)
+
+	col.add_child(UITheme.make_divider(true))
+
+	btn_normal = _make_mode_button(
+		"Normal",
+		"Bermain santai tanpa batas waktu",
+		"primary",
+		func() -> void: GameManager.start_game(GameManager.Mode.NORMAL)
+	)
+	col.add_child(btn_normal)
+
+	btn_hard = _make_mode_button(
+		"Hard Mode  •  10 Menit",
+		"Selesaikan semua level dalam 10 menit atau kalah",
+		"danger",
+		func() -> void: GameManager.start_game(GameManager.Mode.HARD)
+	)
+	col.add_child(btn_hard)
+
+	col.add_child(UITheme.make_divider(true))
+
+	btn_mode_back = Button.new()
+	btn_mode_back.text = "Kembali"
+	btn_mode_back.custom_minimum_size.y = 42
+	UITheme.style_button(btn_mode_back, "secondary")
+	btn_mode_back.pressed.connect(_show_main)
+	col.add_child(btn_mode_back)
 
 func _make_mode_button(label_text: String, desc_text: String, variant: String, action: Callable) -> Button:
 	var btn := Button.new()
@@ -134,16 +182,23 @@ func _make_mode_button(label_text: String, desc_text: String, variant: String, a
 
 	return btn
 
+func _open_mode_select() -> void:
+	menu_card.visible = false
+	settings_panel.visible = false
+	mode_panel.visible = true
+
 func _open_settings() -> void:
 	menu_card.visible = false
+	mode_panel.visible = false
 	settings_panel.sync_from_manager()
 	settings_panel.visible = true
 
-func _close_settings() -> void:
+func _show_main() -> void:
+	mode_panel.visible = false
 	settings_panel.visible = false
 	menu_card.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
-	if settings_panel.visible and event.is_action_pressed("ui_cancel"):
-		_close_settings()
+	if (settings_panel.visible or mode_panel.visible) and event.is_action_pressed("ui_cancel"):
+		_show_main()
 		get_viewport().set_input_as_handled()

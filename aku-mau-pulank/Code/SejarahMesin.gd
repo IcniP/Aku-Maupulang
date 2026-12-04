@@ -43,14 +43,16 @@ static func tulisan(teks: String, pos: Vector2, lebar: float) -> Label:
 	var l := Label.new()
 	l.text = teks
 	l.position = pos
-	l.size = Vector2(lebar, 10)
+	l.size = Vector2(lebar * 4.0, 96.0)
+	l.scale = Vector2(0.25, 0.25)
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.z_index = 5
-	l.add_theme_font_size_override("font_size", 7)
+	l.add_theme_font_size_override("font_size", 28)
 	l.add_theme_color_override("font_color", Color.WHITE)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 3)
+	l.add_theme_constant_override("outline_size", 8)
 	return l
 
 func interact() -> void:
