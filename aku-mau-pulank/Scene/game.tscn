@@ -4,13 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://cic2k7fao03o4" path="res://Assets/Map/tileset.png" id="1_w51g1"]
 [ext_resource type="Texture2D" uid="uid://1gmtqsat4p6f" path="res://Assets/Map/walls.png" id="2_4jv7b"]
 [ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="3_03iqk"]
-[ext_resource type="PackedScene" uid="uid://debhd8lqgckwj" path="res://Scene/meja.tscn" id="5_ihreq"]
 [ext_resource type="Texture2D" uid="uid://bx6uf8gxf2tnl" path="res://Assets/Map/FancyMansion_Furniture/fancy_mansion_room_door_tiles.png" id="5_twwsd"]
 [ext_resource type="Texture2D" uid="uid://c8qjmt1ie4yit" path="res://Assets/Map/Modern tiles_Free/Interiors_free/32x32/Interiors_free_32x32.png" id="6_0ka5k"]
 [ext_resource type="Texture2D" uid="uid://d7ww771x2llh" path="res://Assets/Map/Garden_Planters/Garden_Planters_PlasticBucket.png" id="6_c6b8m"]
 [ext_resource type="PackedScene" uid="uid://csmuo6f04kxsg" path="res://Scene/lemari.tscn" id="6_thj8p"]
 [ext_resource type="Texture2D" uid="uid://maxp2s7w0xep" path="res://Assets/Map/Garden_Planters/Garden_Planters_RubberTire.png" id="7_0ka5k"]
+[ext_resource type="PackedScene" uid="uid://debhd8lqgckwj" path="res://Scene/meja.tscn" id="11_0ka5k"]
 [ext_resource type="Script" uid="uid://iqkvtygfj0np" path="res://Code/lemari_randomizer.gd" id="99_rand"]
+[ext_resource type="PackedScene" uid="uid://dkrp0qosijqvp" path="res://Scene/pintu_keluar.tscn" id="100_pintu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
 texture = ExtResource("1_w51g1")
@@ -238,28 +239,31 @@ tile_map_data = PackedByteArray("AAD5//v/AAABAAQAAAD6//v/AAACAAQAAAD7//v/AAABAAQ
 tile_set = SubResource("TileSet_xrivr")
 
 [node name="Player" parent="Y-Sort" unique_id=1086605078 instance=ExtResource("1_mhtsl")]
+position = Vector2(-17, 25)
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
 zoom = Vector2(3, 3)
 
-[node name="Meja" parent="Y-Sort" unique_id=290489574 instance=ExtResource("5_ihreq")]
-y_sort_enabled = true
-position = Vector2(59, -55)
-
 [node name="Lemari" parent="Y-Sort" unique_id=1408417720 instance=ExtResource("6_thj8p")]
-position = Vector2(-100, -58)
+position = Vector2(-81, -21)
 
 [node name="Lemari2" parent="Y-Sort" unique_id=1259080248 instance=ExtResource("6_thj8p")]
 position = Vector2(-81, -58)
 
 [node name="Lemari3" parent="Y-Sort" unique_id=1692806489 instance=ExtResource("6_thj8p")]
-position = Vector2(-62, -58)
+position = Vector2(-43, -21)
 
 [node name="Lemari4" parent="Y-Sort" unique_id=1942806490 instance=ExtResource("6_thj8p")]
 position = Vector2(-43, -58)
 
 [node name="Lemari5" parent="Y-Sort" unique_id=1942806491 instance=ExtResource("6_thj8p")]
-position = Vector2(-24, -58)
+position = Vector2(-5, -21)
 
 [node name="Lemari6" parent="Y-Sort" unique_id=1942806492 instance=ExtResource("6_thj8p")]
 position = Vector2(-5, -58)
+
+[node name="Meja" parent="Y-Sort" unique_id=290489574 instance=ExtResource("11_0ka5k")]
+position = Vector2(71, -55)
+
+[node name="PintuKeluar" parent="." unique_id=1640378613 instance=ExtResource("100_pintu")]
+position = Vector2(25, -76)

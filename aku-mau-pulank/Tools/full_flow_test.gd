@@ -128,14 +128,26 @@ func _uji_normal_run_dan_pause() -> void:
 	var pintu_soal_list := get_tree().get_nodes_in_group("pintu_soal")
 	_cek(papan.size() == 4, "Level 2 memiliki 4 papan cerita (%d)" % papan.size())
 	_cek(pintu_soal_list.size() == 1, "Level 2 memiliki 1 pintu soal")
-	# Uji baca papan + tutup dengan Esc (tidak buka Pause)
-	StoryUI.open_board(papan[0].board, l2.active_puzzle.get_font())
+	# Uji baca papan aktif + tutup dengan Esc (tidak buka Pause)
+	var papan_aktif = null
+	for p_item in papan:
+		if p_item.board != null:
+			papan_aktif = p_item
+			break
+	_cek(papan_aktif != null, "Level 2 memiliki papan cerita aktif")
+	StoryUI.open_board(papan_aktif.board, l2.active_puzzle.get_font())
 	await _tunggu(2)
+	if papan_aktif.board.image != null:
+		_cek(StoryUI.board_image_card.visible and StoryUI.board_image_rect.texture != null, "Papan cerita menampilkan gambar")
 	await _tekan_esc()
 	_cek(not StoryUI.panel.visible and not GameManager.is_paused_menu, "Esc menutup papan cerita Level 2 tanpa membuka Pause")
 	# Jawab pintu soal -> hitbox pintu ke Level 3
 	var ps = pintu_soal_list[0]
-	_cek(ps.try_answer(l2.active_puzzle.answers[0]), "Level 2: jawaban aksara benar membuka pintu")
+	if l2.active_puzzle.is_image_mode():
+		_cek(not ps.try_answers(PackedStringArray(["salah", "leluhur"])), "Level 2: jawaban salah ditolak")
+		_cek(ps.try_answers(l2.active_puzzle.question_answers), "Level 2: semua jawaban soal gambar benar membuka pintu")
+	else:
+		_cek(ps.try_answer(l2.active_puzzle.answers[0]), "Level 2: jawaban aksara benar membuka pintu")
 	await _tunggu(3)
 	_cek(l2.get_node_or_null("PemicuKeluar") != null, "Level 2: PemicuKeluar dibuat di pintu")
 	var p2: Player = l2.get_node("Y-Sort/Player")

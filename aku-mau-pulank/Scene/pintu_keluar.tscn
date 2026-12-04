@@ -1,40 +1,52 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dkrp0qosijqvp"]
 
-[ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="1_obj"]
+[ext_resource type="Texture2D" uid="uid://1gmtqsat4p6f" path="res://Assets/Map/walls.png" id="1_sm7yo"]
+[ext_resource type="Script" uid="uid://dlbilmw7qe3ue" path="res://Code/pintu_interaksi.gd" id="2_inter"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pintu"]
-atlas = ExtResource("1_obj")
-region = Rect2(0, 32, 16, 32)
+[sub_resource type="AtlasTexture" id="AtlasTexture_2aufb"]
+atlas = ExtResource("1_sm7yo")
+region = Rect2(80, 96, 32, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pintu"]
-size = Vector2(24, 24)
+size = Vector2(24, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interaksi"]
+size = Vector2(32, 48)
 
 [sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
 font_size = 28
-font_color = Color(1, 1, 1, 1)
 outline_size = 8
 outline_color = Color(0, 0, 0, 1)
 
-[node name="PintuKeluar" type="Node2D"]
+[node name="PintuKeluar" type="Node2D" unique_id=1311921661]
 
-[node name="Pintu" type="StaticBody2D" parent="."]
+[node name="Pintu" type="StaticBody2D" parent="." unique_id=112230157]
 
-[node name="Gambar" type="Sprite2D" parent="Pintu"]
+[node name="Gambar" type="Sprite2D" parent="Pintu" unique_id=98872698]
 position = Vector2(0, -4)
-texture = SubResource("AtlasTexture_pintu")
+texture = SubResource("AtlasTexture_2aufb")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu" unique_id=558848632]
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_pintu")
 
-[node name="Tulisan" type="Label" parent="."]
-texture_filter = 2
+[node name="Interaksi" type="Area2D" parent="." unique_id=1041480005]
+collision_layer = 2
+script = ExtResource("2_inter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interaksi" unique_id=83590122]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_interaksi")
+
+[node name="Tulisan" type="Label" parent="." unique_id=470450603]
 z_index = 5
+texture_filter = 2
 offset_left = -36.0
 offset_top = -44.0
 offset_right = 252.0
 offset_bottom = 52.0
 scale = Vector2(0.25, 0.25)
-horizontal_alignment = 1
-autowrap_mode = 3
 text = "PINTU - menuju level berikutnya"
 label_settings = SubResource("LabelSettings_tulisan")
+horizontal_alignment = 1
+autowrap_mode = 3

@@ -38,6 +38,7 @@ var pintu: Node2D
 var panel_kode: PanelKode
 
 var _keluar_aktif := false
+var _sedang_pindah := false
 var _jeda_toast := false
 
 @onready var _ysort: Node2D = $"Y-Sort"
@@ -45,6 +46,9 @@ var _jeda_toast := false
 
 func _ready() -> void:
 	_buang_pratinjau_editor()
+	var pintu_ada := PintuKeluar.cari_pintu(self)
+	if pintu_ada != null:
+		posisi_pintu = pintu_ada.global_position
 	var konf := _buat_konfigurasi(_muat_karya())
 	hasil = Level3Generator.buat(konf)
 	if not hasil.valid():
@@ -110,8 +114,10 @@ func _bangun_ui() -> void:
 	add_child(ui)
 
 func _bangun_pintu_dan_panel() -> void:
-	pintu = PanelKode.buat_pintu(posisi_pintu)
-	_ysort.add_child(pintu)
+	pintu = PintuKeluar.cari_pintu(self)
+	if pintu == null:
+		pintu = PanelKode.buat_pintu(posisi_pintu)
+		_ysort.add_child(pintu)
 	panel_kode = PanelKode.buat(posisi_panel, hasil.kode, pintu, ui)
 	panel_kode.level_selesai.connect(_on_level_selesai)
 	_ysort.add_child(panel_kode)
@@ -142,6 +148,10 @@ func _on_level_selesai() -> void:
 	if _keluar_aktif:
 		return
 	_keluar_aktif = true
+	if pintu != null:
+		var interaksi := pintu.get_node_or_null("Interaksi")
+		if interaksi != null and interaksi.has_method("buka"):
+			interaksi.buka(pindah_level, "Masuk ke Level 4")
 	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "LANJUT -> Level 4", _on_masuk_pintu)
 	add_child(pemicu)
 
@@ -152,12 +162,15 @@ func _on_masuk_pintu(body: Node2D) -> void:
 
 # Pindah ke next_scene; bila kosong cukup tampilkan toast (tidak crash).
 func pindah_level() -> void:
+	if _sedang_pindah:
+		return
 	if next_scene == null:
 		if not _jeda_toast:
 			_jeda_toast = true
 			InventoryUI.show_message("Level berikutnya belum tersedia")
 			get_tree().create_timer(2.5).timeout.connect(func() -> void: _jeda_toast = false)
 		return
+	_sedang_pindah = true
 	get_tree().change_scene_to_packed.call_deferred(next_scene)
 
 # Kode jawaban hanya dicetak pada build debug (Output editor).

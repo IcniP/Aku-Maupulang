@@ -42,6 +42,7 @@ var mesin: SejarahMesin
 var kardus: SejarahKardus
 
 var _keluar_aktif := false
+var _sedang_pindah := false
 var _jeda_toast := false
 
 @onready var _ysort: Node2D = $"Y-Sort"
@@ -49,6 +50,9 @@ var _jeda_toast := false
 
 func _ready() -> void:
 	_buang_pratinjau_editor()
+	var pintu_ada := PintuKeluar.cari_pintu(self)
+	if pintu_ada != null:
+		posisi_pintu = pintu_ada.global_position
 	var pool := SejarahGenerator.bersihkan_pool(_muat_karya())
 	var galat_pool := SejarahGenerator.validasi_pool(pool)
 	if not galat_pool.is_empty():
@@ -119,8 +123,10 @@ func _bangun_ui() -> void:
 	add_child(ui)
 
 func _bangun_pintu_mesin_kategori() -> void:
-	pintu = SejarahMesin.buat_pintu(posisi_pintu)
-	_ysort.add_child(pintu)
+	pintu = PintuKeluar.cari_pintu(self)
+	if pintu == null:
+		pintu = SejarahMesin.buat_pintu(posisi_pintu)
+		_ysort.add_child(pintu)
 	mesin = SejarahMesin.buat(posisi_mesin, logika, pintu, ui)
 	mesin.tampilkan_jumlah_salah = tampilkan_jumlah_salah
 	mesin.level_selesai.connect(_on_level_selesai)
@@ -142,6 +148,10 @@ func _on_level_selesai() -> void:
 	if _keluar_aktif:
 		return
 	_keluar_aktif = true
+	if pintu != null:
+		var interaksi := pintu.get_node_or_null("Interaksi")
+		if interaksi != null and interaksi.has_method("buka"):
+			interaksi.buka(pindah_level, "Keluar dari Museum")
 	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "KELUAR -> Pulang!", _on_masuk_pintu)
 	add_child(pemicu)
 
@@ -152,10 +162,14 @@ func _on_masuk_pintu(body: Node2D) -> void:
 
 # Pindah ke next_scene; saat run aktif dari Main Menu selesaikan permainan (Victory).
 func pindah_level() -> void:
+	if _sedang_pindah:
+		return
 	if next_scene != null:
+		_sedang_pindah = true
 		get_tree().change_scene_to_packed.call_deferred(next_scene)
 		return
 	if GameManager.is_run_active:
+		_sedang_pindah = true
 		GameManager.complete_game()
 		return
 	if not _jeda_toast:
