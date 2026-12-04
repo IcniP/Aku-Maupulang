@@ -267,6 +267,7 @@ func _apply_display() -> void:
 		DisplayServer.window_set_size(target)
 		var screen := DisplayServer.window_get_current_screen()
 		var usable := DisplayServer.screen_get_usable_rect(screen)
+		@warning_ignore("integer_division")
 		var pos := usable.position + (usable.size - target) / 2
 		DisplayServer.window_set_position(pos)
 
@@ -287,6 +288,7 @@ func load_settings() -> void:
 
 static func format_time(seconds: float) -> String:
 	var total := ceili(maxf(0.0, seconds))
+	@warning_ignore("integer_division")
 	var mins := total / 60
 	var secs := total % 60
 	return "%02d:%02d" % [mins, secs]

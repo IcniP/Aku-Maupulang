@@ -170,13 +170,13 @@ func _uji_normal_run_dan_pause() -> void:
 	# --- LEVEL 4 ---
 	var l4 := get_tree().current_scene
 	_cek(l4 != null and l4.name == "Level4", "Hitbox pintu Level 3 memindahkan pemain ke Level 4 (aktif: %s)" % (l4.name if l4 else "null"))
-	l4.logika.ambil_dari_kardus()
-	for i in l4.logika.potongan.size():
-		l4.logika.masukkan(i, l4.logika.potongan[i].kategori)
-	_cek(l4.mesin.selesai_memasukkan(), "Level 4: klasifikasi benar membuka pintu")
+	for kertas in l4.daftar_kertas:
+		kertas.interact()
+	for karya in l4.daftar_karya:
+		_cek(l4.ui.coba_cocokkan(karya, karya.data), "Level 4: cocokkan %s" % karya.data.id)
 	await _tunggu(3)
 	var p4: Player = l4.get_node("Y-Sort/Player")
-	p4.global_position = l4.posisi_pintu + Vector2(0, -30)
+	p4.global_position = l4.posisi_pintu + Vector2(0, 30)
 	await _tunggu(2)
 	p4.global_position = l4.posisi_pintu
 	await _tunggu(8)

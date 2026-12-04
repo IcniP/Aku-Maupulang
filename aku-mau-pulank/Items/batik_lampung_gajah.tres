@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("1")
 id = &"batik_lampung_gajah"
-display_name = "Batik Lampung (Gajah)"
+display_name = "Batik Motif Gajah"
 region = &"lampung"
 region_name = "Lampung"
 icon = ExtResource("2")
 large_image = ExtResource("2")
-description = "Batik bermotif gajah khas Lampung, terinspirasi dari gajah Sumatera di Way Kambas."
+description = "Batik bermotif gajah yang terinspirasi dari satwa khas Sumatera di Way Kambas."
 hint = "Batik bermotif gajah khas Way Kambas."

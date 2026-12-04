@@ -194,19 +194,19 @@ static func make_backdrop() -> ColorRect:
 	r.visible = false
 	return r
 
-static func make_title(text: String, size: int = 22, dark_bg: bool = false, wrap: bool = true) -> Label:
+static func make_title(text: String, size: int = 22, dark_bg: bool = false, allow_wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if allow_wrap else TextServer.AUTOWRAP_OFF
 	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", TEXT_GOLD if dark_bg else TEXT_DARK)
 	return l
 
-static func make_body(text: String, size: int = 15, muted: bool = false, dark_bg: bool = false, wrap: bool = true) -> Label:
+static func make_body(text: String, size: int = 15, muted: bool = false, dark_bg: bool = false, allow_wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if allow_wrap else TextServer.AUTOWRAP_OFF
 	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	l.add_theme_font_size_override("font_size", size)
 	if dark_bg:

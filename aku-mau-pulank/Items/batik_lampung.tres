@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("1")
 id = &"batik_lampung"
-display_name = "Batik Lampung (Kapal)"
+display_name = "Batik Motif Kapal"
 region = &"lampung"
 region_name = "Lampung"
 icon = ExtResource("1_ey5e4")
 large_image = ExtResource("1_ey5e4")
-description = "Batik bermotif kapal khas Lampung, melambangkan pelayaran dan kekayaan budaya daerah ini."
+description = "Batik bermotif kapal yang melambangkan pelayaran dan kekayaan budaya pesisir."
 hint = "Batik bermotif kapal berlayar di atas ombak."

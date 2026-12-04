@@ -5,7 +5,7 @@ extends Resource
 @export_file("*.ttf", "*.otf", "*.woff2") var font_path: String
 @export var boards: Array                        # isi: StoryBoard
 @export var question_images: Array[Texture2D] = []   # soal berbasis gambar (bisa lebih dari 1 soal)
-@export var question_answers: PackedStringArray = [] # jawaban per soal gambar, huruf kecil
+@export var question_answers: PackedStringArray      # jawaban per soal gambar, huruf kecil
 @export var question_words: PackedStringArray        # soal teks aksara (mode lama)
 @export var answers: PackedStringArray               # jawaban mode teks, huruf kecil
 

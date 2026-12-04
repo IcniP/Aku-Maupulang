@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://1gmtqsat4p6f" path="res://Assets/Map/walls.png" id="2_4jv7b"]
 [ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="3_03iqk"]
 [ext_resource type="Script" uid="uid://f3se8hp4wlei" path="res://Code/level3_manager.gd" id="99_l3m"]
-[ext_resource type="PackedScene" path="res://Scene/level4.tscn" id="100_l4"]
+[ext_resource type="PackedScene" uid="uid://b8iqsbg3h706" path="res://Scene/level4.tscn" id="100_l4"]
 [ext_resource type="PackedScene" uid="uid://ce74sbvaih3ek" path="res://Scene/karya_patung.tscn" id="101_pat"]
 [ext_resource type="PackedScene" path="res://Scene/karya_lukisan.tscn" id="102_luk"]
 [ext_resource type="PackedScene" path="res://Scene/kertas_kode.tscn" id="103_kod"]
@@ -212,8 +212,8 @@ tile_set = SubResource("TileSet_xrivr")
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
 zoom = Vector2(3, 3)
 
-[node name="PintuKeluar" parent="Y-Sort" unique_id=1900578712 instance=ExtResource("107_pk2")]
-position = Vector2(150, 84)
+[node name="PintuKeluar" parent="." unique_id=1900578712 instance=ExtResource("107_pk2")]
+position = Vector2(120, -108)
 
 [node name="PratinjauEditor" type="Node2D" parent="." unique_id=1544272659]
 
@@ -270,7 +270,7 @@ position = Vector2(150, -110)
 position = Vector2(-176, -82)
 
 [node name="KertasKode2" parent="PratinjauEditor" unique_id=794474959 instance=ExtResource("103_kod")]
-position = Vector2(176, -82)
+position = Vector2(165, -31)
 
 [node name="KertasKode3" parent="PratinjauEditor" unique_id=1625509227 instance=ExtResource("103_kod")]
 position = Vector2(-176, 66)
@@ -288,4 +288,4 @@ position = Vector2(-186, -30)
 position = Vector2(186, 30)
 
 [node name="PanelKode" parent="PratinjauEditor" unique_id=533315419 instance=ExtResource("106_pk")]
-position = Vector2(104, 84)
+position = Vector2(179, -84)

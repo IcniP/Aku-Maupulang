@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://ce74sbvaih3ek"]
 
 [ext_resource type="Script" uid="uid://dl114rkvli6mw" path="res://Code/karya_pameran.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://dcitpsr3rroe" path="res://Assets/Map/Modern tiles_Free/Old/idle_16x16_2.png" id="2_oc8oq"]
+[ext_resource type="Texture2D" uid="uid://dyw8ly60wn2ei" path="res://Assets/Level3/hologram.png" id="2_oc8oq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d5nwn"]
 atlas = ExtResource("2_oc8oq")
-region = Rect2(48, 0, 16, 32)
+region = Rect2(48, 48, 32, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_badan"]
 size = Vector2(14, 6)

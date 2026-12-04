@@ -285,8 +285,8 @@ func _refresh() -> void:
 	var item := Inventory.selected_item()
 	detail_image.texture = item.large_image if item else null
 	detail_name.text = item.display_name if item else "Belum ada item dipilih"
-	detail_region.visible = item != null and not item.region_name.is_empty()
-	detail_region.text = ("Asal daerah: %s" % item.region_name) if detail_region.visible else ""
+	detail_region.visible = false
+	detail_region.text = ""
 	detail_desc.text = item.description if item else "Ambil batik dari lemari lalu seret ke slot meja untuk menyerahkan."
 	if table:
 		var total: int = table.slot_count()

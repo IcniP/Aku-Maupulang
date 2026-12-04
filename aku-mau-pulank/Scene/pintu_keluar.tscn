@@ -8,7 +8,7 @@ atlas = ExtResource("1_sm7yo")
 region = Rect2(80, 96, 32, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pintu"]
-size = Vector2(24, 16)
+size = Vector2(24, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interaksi"]
 size = Vector2(32, 48)
@@ -27,7 +27,6 @@ position = Vector2(0, -4)
 texture = SubResource("AtlasTexture_2aufb")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu" unique_id=558848632]
-position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_pintu")
 
 [node name="Interaksi" type="Area2D" parent="." unique_id=1041480005]
