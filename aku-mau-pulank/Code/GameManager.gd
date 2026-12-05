@@ -5,10 +5,13 @@ extends CanvasLayer
 enum Mode { NORMAL, HARD }
 
 const HARD_TIME_LIMIT := 600.0  # 10 menit
-var game_over_return_delay := 2.5  # jeda sebelum otomatis kembali ke Main Menu saat kalah
+var game_over_return_delay := 3.4  # jeda agar audio gameover.mp3 selesai sebelum kembali ke Main Menu
 const SETTINGS_PATH := "user://settings.cfg"
 const MAIN_MENU_SCENE := "res://Scene/main_menu.tscn"
 const LEVEL_1_SCENE := "res://Scene/game.tscn"
+const SFX_GAMEOVER: AudioStream = preload("res://Assets/audio/gameover.mp3")
+const SFX_GAMEWIN: AudioStream = preload("res://Assets/audio/Gamewin.mp3")
+const LEVEL_BG_TEXTURE: Texture2D = preload("res://Assets/Map/background/O5NY920.jpg")
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(960, 540),
 	Vector2i(1280, 720),
@@ -97,6 +100,11 @@ var master_volume: float = 0.8
 var _last_scene: Node
 var _in_gameplay := false
 
+# Background statis & Audio SFX
+var _bg_layer: CanvasLayer
+var _bg_rect: TextureRect
+var _sfx_player: AudioStreamPlayer
+
 # HUD
 var _hud_root: Control
 var _level_label: Label
@@ -129,6 +137,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
 	apply_settings()
+	_build_background()
+	_build_audio()
 	_build_hud()
 	_build_overlays()
 	if get_tree().has_signal("scene_changed"):
@@ -158,6 +168,7 @@ func start_game(selected_mode: Mode) -> void:
 	elapsed_time = 0.0
 	is_game_over = false
 	is_victory = false
+	stop_sfx()
 	_hide_all_overlays()
 	Inventory.clear()
 	get_tree().paused = false
@@ -168,6 +179,7 @@ func return_to_main_menu() -> void:
 	is_run_active = false
 	is_game_over = false
 	is_victory = false
+	stop_sfx()
 	_hide_all_overlays()
 	Inventory.clear()
 	InventoryUI.close()
@@ -193,6 +205,7 @@ func complete_game() -> void:
 	_end_retry_btn.text = "Main Lagi"
 	_backdrop.visible = true
 	_end_panel.visible = true
+	play_sfx(SFX_GAMEWIN)
 	get_tree().paused = true
 
 func trigger_game_over() -> void:
@@ -211,6 +224,7 @@ func trigger_game_over() -> void:
 	_end_retry_btn.visible = false
 	_backdrop.visible = true
 	_end_panel.visible = true
+	play_sfx(SFX_GAMEOVER)
 	get_tree().paused = true
 	_auto_return_to_menu()
 
@@ -445,6 +459,8 @@ func _sync_scene(scene: Node) -> void:
 	_current_scene_name = scene_name
 	_in_gameplay = LEVEL_LABELS.has(scene_name)
 	_hud_root.visible = _in_gameplay
+	if _bg_layer != null:
+		_bg_layer.visible = _in_gameplay
 	if is_hint_open:
 		is_hint_open = false
 		_hint_panel.visible = false
@@ -487,6 +503,39 @@ func _hide_all_overlays() -> void:
 	hide_intro_banner()
 
 # ---------------------------------------------------------------- Pembangun UI
+
+func _build_background() -> void:
+	_bg_layer = CanvasLayer.new()
+	_bg_layer.name = "StaticLevelBackground"
+	_bg_layer.layer = -100   # di belakang seluruh world 2D, tetap diam saat Camera2D bergerak
+	_bg_layer.visible = false
+	add_child(_bg_layer)
+
+	_bg_rect = TextureRect.new()
+	_bg_rect.texture = LEVEL_BG_TEXTURE
+	_bg_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg_layer.add_child(_bg_rect)
+
+func _build_audio() -> void:
+	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.name = "GameSfxAudio"
+	_sfx_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sfx_player)
+
+func play_sfx(stream: AudioStream) -> void:
+	if _sfx_player == null or stream == null:
+		return
+	_sfx_player.stop()
+	_sfx_player.stream = stream
+	_sfx_player.play()
+
+func stop_sfx() -> void:
+	if _sfx_player != null:
+		_sfx_player.stop()
 
 func _build_hud() -> void:
 	_hud_root = Control.new()
