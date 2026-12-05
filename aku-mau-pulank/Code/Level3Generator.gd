@@ -17,6 +17,8 @@ class Konfigurasi extends RefCounted:
 	var titik_kertas_lantai: PackedVector2Array = PackedVector2Array()
 	var titik_terlarang: PackedVector2Array = PackedVector2Array()  # awal pemain, pintu, panel
 	var titik_dinding_samping: PackedVector2Array = PackedVector2Array()  # kertas clue di dinding kiri/kanan
+	var titik_dinding_atas: PackedVector2Array = PackedVector2Array()     # titik eksplisit kertas clue dinding atas dari scene (kosong = fallback ke slot_dinding bila diizinkan)
+	var izinkan_fallback_dinding_atas: bool = true
 	var jumlah_clue: int = Level3Data.JUMLAH_CLUE
 	var radius_slot: float = Level3Data.RADIUS_SLOT
 	var radius_kertas: float = Level3Data.RADIUS_KERTAS
@@ -406,13 +408,16 @@ static func _buat_clue(h: Hasil, konf: Konfigurasi, rng: RandomNumberGenerator) 
 	var lantai := _titik_kertas_layak(konf.titik_kertas_lantai, hindar, konf)
 	var samping := _titik_kertas_layak(konf.titik_dinding_samping, hindar, konf)
 	var atas: Array[Vector2] = []
-	for p in konf.slot_dinding:
+	var sumber_atas: PackedVector2Array = konf.titik_dinding_atas
+	var pakai_titik_eksplisit := not sumber_atas.is_empty()
+	if not pakai_titik_eksplisit and konf.izinkan_fallback_dinding_atas:
+		sumber_atas = konf.slot_dinding
+	for p in sumber_atas:
 		var ok := true
 		for q in hindar:
-			if p.distance_to(q) < Level3Data.MIN_JARAK_KARYA and q.y < -100.0:
-				ok = false          # sudah ada lukisan di slot itu
-			elif p.distance_to(q) < Level3Data.MIN_JARAK_KERTAS:
-				ok = false          # terlalu dekat kertas kode
+			var batas := Level3Data.MIN_JARAK_KERTAS if pakai_titik_eksplisit else (Level3Data.MIN_JARAK_KARYA if q.y < -100.0 else Level3Data.MIN_JARAK_KERTAS)
+			if p.distance_to(q) < batas:
+				ok = false
 		for q in konf.titik_terlarang:
 			if p.distance_to(q) < konf.radius_kertas:
 				ok = false
@@ -617,7 +622,8 @@ static func _validasi_clue(konf: Konfigurasi, h: Hasil) -> PackedStringArray:
 				if not _titik_ada(konf.titik_kertas_lantai, c.posisi):
 					g.append("clue %d di lantai bukan titik sah" % i)
 			TipeClue.DINDING_ATAS:
-				if not _titik_ada(konf.slot_dinding, c.posisi):
+				var daftar_atas := konf.titik_dinding_atas if not konf.titik_dinding_atas.is_empty() else konf.slot_dinding
+				if not _titik_ada(daftar_atas, c.posisi):
 					g.append("clue %d di dinding atas bukan slot sah" % i)
 			TipeClue.DINDING_SAMPING:
 				if not _titik_ada(konf.titik_dinding_samping, c.posisi):
@@ -626,12 +632,12 @@ static func _validasi_clue(konf: Konfigurasi, h: Hasil) -> PackedStringArray:
 				g.append("clue %d: jenis lokasi tidak dikenal" % i)
 		if c.tipe != TipeClue.DINDING_ATAS and not konf.area_ruang.has_point(c.posisi):
 			g.append("clue %d di luar ruangan" % i)
-		if c.tipe == TipeClue.DINDING_ATAS and c.posisi.y > -100.0:
+		if c.tipe == TipeClue.DINDING_ATAS and konf.titik_dinding_atas.is_empty() and c.posisi.y > -100.0:
 			g.append("clue %d: dinding atas harus di garis dinding" % i)
 		if c.posisi.y > 70.0 and c.tipe != TipeClue.LANTAI:
 			g.append("clue %d berada di dinding bawah" % i)
 		for k in h.karya:
-			var jarak_min := Level3Data.MIN_JARAK_KARYA if c.tipe == TipeClue.DINDING_ATAS else Level3Data.MIN_JARAK_KERTAS
+			var jarak_min := Level3Data.MIN_JARAK_KARYA if (c.tipe == TipeClue.DINDING_ATAS and konf.titik_dinding_atas.is_empty()) else Level3Data.MIN_JARAK_KERTAS
 			if c.posisi.distance_to(k.posisi) < jarak_min:
 				g.append("clue %d menimpa karya %s" % [i, k.data.id])
 		for kr in h.kertas:

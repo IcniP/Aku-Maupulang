@@ -81,8 +81,9 @@ func _buka_pintu() -> void:
 	terbuka = true
 	is_interactable = false
 	if pintu != null:
-		pintu.get_node("Pintu/CollisionShape2D").set_deferred("disabled", true)
-		pintu.hide()
+		var col := pintu.get_node_or_null("Pintu/CollisionShape2D") as CollisionShape2D
+		if col != null:
+			col.set_deferred("disabled", true)
 	if _bentuk != null:
 		_bentuk.set_deferred("disabled", true)   # keluar dari daftar interaksi pemain
 	InventoryUI.show_message("Pintu terbuka!")

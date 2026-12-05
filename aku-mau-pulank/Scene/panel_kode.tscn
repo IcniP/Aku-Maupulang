@@ -1,52 +1,35 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bo33sbh1qbtbe"]
 
-[ext_resource type="Script" path="res://Code/panel_kode.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="2_obj"]
+[ext_resource type="Script" uid="uid://def3me53yawhn" path="res://Code/panel_kode.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c6ewi40s6tmhm" path="res://Assets/Map/Modern tiles_Free/Interiors_free/16x16/Interiors_free_16x16.png" id="2_7hkj5"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_panel"]
-atlas = ExtResource("2_obj")
-region = Rect2(0, 64, 16, 16)
+atlas = ExtResource("2_7hkj5")
+region = Rect2(48, 128, 16, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_badan"]
-size = Vector2(16, 8)
+size = Vector2(21, 14.5)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_jangkauan"]
 radius = 26.0
 
-[sub_resource type="LabelSettings" id="LabelSettings_tulisan"]
-font_size = 28
-font_color = Color(1, 1, 1, 1)
-outline_size = 8
-outline_color = Color(0, 0, 0, 1)
-
-[node name="PanelKode" type="Area2D"]
+[node name="PanelKode" type="Area2D" unique_id=1949080341]
+position = Vector2(0, -11)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_script")
 
-[node name="Gambar" type="Sprite2D" parent="."]
-position = Vector2(0, -4)
+[node name="Gambar" type="Sprite2D" parent="." unique_id=1700792255]
 texture = SubResource("AtlasTexture_panel")
 
-[node name="Tulisan" type="Label" parent="."]
-texture_filter = 2
-z_index = 5
-offset_left = -20.0
-offset_top = -26.0
-offset_right = 140.0
-offset_bottom = 14.0
-scale = Vector2(0.25, 0.25)
-horizontal_alignment = 1
-autowrap_mode = 3
-text = "KODE"
-label_settings = SubResource("LabelSettings_tulisan")
+[node name="Badan" type="StaticBody2D" parent="." unique_id=2130592737]
+position = Vector2(0, -1)
 
-[node name="Badan" type="StaticBody2D" parent="."]
-
-[node name="Tabrakan" type="CollisionShape2D" parent="Badan"]
-position = Vector2(0, 4)
+[node name="Tabrakan" type="CollisionShape2D" parent="Badan" unique_id=275798314]
+position = Vector2(-0.5, 12.75)
 shape = SubResource("RectangleShape2D_badan")
 
-[node name="Jangkauan" type="CollisionShape2D" parent="."]
-position = Vector2(0, -4)
+[node name="Jangkauan" type="CollisionShape2D" parent="." unique_id=91684857]
+visible = false
+position = Vector2(0, 10)
 shape = SubResource("CircleShape2D_jangkauan")

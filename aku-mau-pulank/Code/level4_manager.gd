@@ -36,10 +36,15 @@ var _keluar_aktif := false
 var _sedang_pindah := false
 var _jeda_toast := false
 
+var _slot_lukisan_scene: Array[Vector2] = []
+var _slot_deskripsi_scene: Array[Vector2] = []
+var _placeholder_luar: Array[Node] = []
+
 @onready var _ysort: Node2D = $"Y-Sort"
 @onready var _pemain: Node2D = $"Y-Sort/Player"
 
 func _ready() -> void:
+	_kumpulkan_slot_scene()
 	_buang_pratinjau_editor()
 	var pintu_ada := PintuKeluar.cari_pintu(self)
 	if pintu_ada != null:
@@ -53,11 +58,56 @@ func _ready() -> void:
 	_siapkan_pintu()
 	_bangun_karya_dan_kertas(pool)
 
+# Baca posisi lukisan & kertas deskripsi yang ditempatkan di scene editor (di PratinjauEditor
+# maupun langsung di bawah Level4/Y-Sort) agar posisi saat runtime selalu mengikuti penataan di scene.
+func _kumpulkan_slot_scene() -> void:
+	_slot_lukisan_scene.clear()
+	_slot_deskripsi_scene.clear()
+	_placeholder_luar.clear()
+
+	var wadah: Array[Node] = []
+	var pratinjau := get_node_or_null("PratinjauEditor")
+	if pratinjau != null:
+		wadah.append(pratinjau)
+	wadah.append(self)
+	if _ysort != null:
+		wadah.append(_ysort)
+
+	for parent_node in wadah:
+		var dari_pratinjau := (parent_node == pratinjau)
+		for child in parent_node.get_children():
+			if not (child is Node2D):
+				continue
+			var n2d := child as Node2D
+			var sp := n2d.scene_file_path
+			var nm := String(n2d.name)
+			var terpakai := true
+			if sp.ends_with("karya_lukisan_sejarah.tscn") or nm.begins_with("Lukisan"):
+				_tambah_titik_unik(_slot_lukisan_scene, n2d.global_position)
+			elif sp.ends_with("kertas_deskripsi.tscn") or nm.begins_with("Deskripsi"):
+				_tambah_titik_unik(_slot_deskripsi_scene, n2d.global_position)
+			else:
+				terpakai = false
+			if terpakai and not dari_pratinjau:
+				_placeholder_luar.append(n2d)
+
+func _tambah_titik_unik(daftar: Array[Vector2], pos: Vector2) -> void:
+	for p in daftar:
+		if p.is_equal_approx(pos):
+			return
+	daftar.append(pos)
+
 func _buang_pratinjau_editor() -> void:
 	var pratinjau := get_node_or_null("PratinjauEditor")
 	if pratinjau != null:
 		remove_child(pratinjau)
 		pratinjau.free()
+	for n in _placeholder_luar:
+		if is_instance_valid(n):
+			if n.get_parent() != null:
+				n.get_parent().remove_child(n)
+			n.free()
+	_placeholder_luar.clear()
 
 # Muat semua .tres di folder_karya yang memiliki aset gambar (texture != null).
 func _muat_karya() -> Array[SejarahKaryaData]:
@@ -99,15 +149,20 @@ func _bangun_karya_dan_kertas(pool: Array[SejarahKaryaData]) -> void:
 	else:
 		rng.randomize()
 
-	# Semua 6 karya adalah lukisan; pasang di dinding atas (jauh dari pintu keluar) dengan cadangan slot lantai jika perlu
-	var slot_lukisan := _acak_posisi(SejarahGenerator.slot_garis(garis_dinding_y, Vector2(-168.0, 56.0), 6), rng).filter(
-		func(p: Vector2) -> bool: return p.distance_to(posisi_pintu) >= 42.0
-	)
-	var cadangan_lantai := _acak_posisi(SejarahGenerator.slot_grid(area_lantai, kolom_lantai, baris_lantai), rng).filter(
-		func(p: Vector2) -> bool: return p.distance_to(posisi_pintu) >= 40.0 and p.distance_to(_pemain.position) >= 34.0
-	)
-	for p in cadangan_lantai:
-		slot_lukisan.append(p)
+	# Pakai posisi Lukisan dari scene editor bila tersedia; fallback ke garis dinding & grid lantai
+	var slot_lukisan: Array[Vector2] = []
+	if not _slot_lukisan_scene.is_empty():
+		slot_lukisan = _acak_posisi(PackedVector2Array(_slot_lukisan_scene), rng)
+	else:
+		slot_lukisan = _acak_posisi(SejarahGenerator.slot_garis(garis_dinding_y, Vector2(-168.0, 56.0), 6), rng).filter(
+			func(p: Vector2) -> bool: return p.distance_to(posisi_pintu) >= 42.0
+		)
+	if slot_lukisan.size() < pool.size():
+		var cadangan_lantai := _acak_posisi(SejarahGenerator.slot_grid(area_lantai, kolom_lantai, baris_lantai), rng).filter(
+			func(p: Vector2) -> bool: return p.distance_to(posisi_pintu) >= 40.0 and p.distance_to(_pemain.position) >= 34.0
+		)
+		for p in cadangan_lantai:
+			slot_lukisan.append(p)
 
 	var posisi_terpakai: Array[Vector2] = [_pemain.position, posisi_pintu]
 	for i in pool.size():
@@ -118,14 +173,6 @@ func _bangun_karya_dan_kertas(pool: Array[SejarahKaryaData]) -> void:
 		daftar_karya.append(node)
 		posisi_terpakai.append(pos)
 
-	# Sebar kertas deskripsi di lantai & sudut ruangan (jauh dari karya, pintu, dan spawn pemain)
-	var kandidat: Array[Vector2] = []
-	for p in SejarahGenerator.slot_grid(Rect2(-150, -68, 300, 124), 5, 3):
-		kandidat.append(p)
-	for p in SejarahData.TITIK_POJOK:
-		kandidat.append(p)
-	kandidat = _acak_posisi(kandidat, rng)
-
 	var deskripsi_acak := pool.duplicate()
 	for i in range(deskripsi_acak.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -133,13 +180,27 @@ func _bangun_karya_dan_kertas(pool: Array[SejarahKaryaData]) -> void:
 		deskripsi_acak[i] = deskripsi_acak[j]
 		deskripsi_acak[j] = tmp
 
-	var posisi_kertas_dipakai: Array[Vector2] = []
-	for d in deskripsi_acak:
-		var titik := _pilih_titik_kertas(kandidat, posisi_terpakai, posisi_kertas_dipakai)
-		posisi_kertas_dipakai.append(titik)
-		var kertas := SejarahKertasDeskripsi.buat(d, titik, ui)
-		_ysort.add_child(kertas)
-		daftar_kertas.append(kertas)
+	# Pakai posisi kertas Deskripsi dari scene editor bila tersedia; fallback ke grid ruangan
+	if _slot_deskripsi_scene.size() >= deskripsi_acak.size():
+		var slot_kertas := _acak_posisi(PackedVector2Array(_slot_deskripsi_scene), rng)
+		for i in deskripsi_acak.size():
+			var kertas := SejarahKertasDeskripsi.buat(deskripsi_acak[i], slot_kertas[i], ui)
+			_ysort.add_child(kertas)
+			daftar_kertas.append(kertas)
+	else:
+		var kandidat: Array[Vector2] = _acak_posisi(PackedVector2Array(_slot_deskripsi_scene), rng)
+		for p in SejarahGenerator.slot_grid(Rect2(-150, -68, 300, 124), 5, 3):
+			kandidat.append(p)
+		for p in SejarahData.TITIK_POJOK:
+			kandidat.append(p)
+		kandidat = _acak_posisi(PackedVector2Array(kandidat), rng)
+		var posisi_kertas_dipakai: Array[Vector2] = []
+		for d in deskripsi_acak:
+			var titik := _pilih_titik_kertas(kandidat, posisi_terpakai, posisi_kertas_dipakai)
+			posisi_kertas_dipakai.append(titik)
+			var kertas := SejarahKertasDeskripsi.buat(d, titik, ui)
+			_ysort.add_child(kertas)
+			daftar_kertas.append(kertas)
 
 func _acak_posisi(daftar: PackedVector2Array, rng: RandomNumberGenerator) -> Array[Vector2]:
 	var arr: Array[Vector2] = []

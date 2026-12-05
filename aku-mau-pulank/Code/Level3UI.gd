@@ -32,7 +32,6 @@ var _teks_clue: RichTextLabel
 var _tombol_kembali: Button
 var _hud: Label
 var _hud_pill: PanelContainer
-var _banner: PanelContainer
 var _karya_aktif: KaryaPameran
 var _kode_aktif: PanelKode
 var _catatan: Array[Level3Generator.Kertas] = []
@@ -51,7 +50,6 @@ func _ready() -> void:
 	_bangun_catatan()
 	_bangun_clue()
 	_bangun_hud()
-	_bangun_banner()
 	_segarkan_hud()
 
 # Tombol baru didaftarkan lewat kode supaya project.godot tidak perlu diubah.
@@ -260,26 +258,6 @@ func _bangun_hud() -> void:
 	_hud.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_hud_pill.add_child(_hud)
 
-# Banner misi saat level mulai; memudar sendiri dan hilang saat panel dibuka.
-func _bangun_banner() -> void:
-	_banner = PanelContainer.new()
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UITheme.style_dark_panel(_banner, 18, 14)
-	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_banner.grow_vertical = Control.GROW_DIRECTION_END
-	_banner.offset_top = 112
-	_banner.offset_bottom = 112
-	var isi := UITheme.make_body(Level3Data.TEKS_BANNER, 15, false, true)
-	isi.custom_minimum_size.x = 540
-	isi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.add_child(isi)
-	add_child(_banner)
-	var tween := create_tween()
-	tween.tween_interval(Level3Data.DURASI_BANNER)
-	tween.tween_property(_banner, "modulate:a", 0.0, 1.0)
-	tween.tween_callback(_banner.hide)
-
 # ---------------------------------------------------------------- API untuk objek
 
 func buka_label(karya: KaryaPameran) -> void:
@@ -351,7 +329,7 @@ func sedang_terbuka() -> bool:
 # ---------------------------------------------------------------- internal
 
 func _tampilkan(panel: Control) -> void:
-	_banner.hide()   # banner misi tidak boleh menimpa panel
+	GameManager.hide_intro_banner()
 	if _aktif != null:
 		_aktif.visible = false
 	_aktif = panel

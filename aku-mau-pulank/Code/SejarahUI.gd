@@ -27,7 +27,6 @@ var _panel_tumpukan: PanelContainer
 var _teks_tumpukan: RichTextLabel
 var _hud_pill: PanelContainer
 var _hud: Label
-var _banner: PanelContainer
 
 var _karya_aktif: SejarahKarya
 var _di_tangan: Array[SejarahKaryaData] = []
@@ -44,7 +43,6 @@ func _ready() -> void:
 	_bangun_panel_karya()
 	_bangun_tumpukan()
 	_bangun_hud()
-	_bangun_banner()
 	_segarkan_hud()
 
 func _daftarkan_aksi() -> void:
@@ -185,28 +183,6 @@ func _bangun_hud() -> void:
 	_hud = UITheme.make_body("", 14, false, true, false)
 	_hud_pill.add_child(_hud)
 
-func _bangun_banner() -> void:
-	_banner = PanelContainer.new()
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UITheme.style_dark_panel(_banner, 18, 14)
-	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_banner.grow_vertical = Control.GROW_DIRECTION_END
-	_banner.offset_top = 112
-	_banner.offset_bottom = 112
-	var isi := UITheme.make_body(
-		"Kertas deskripsi sejarah berceceran di lantai! Ambil kertas deskripsi lalu cocokkan dengan gambar karya yang tepat (tekan N untuk melihat kertas di tangan).",
-		15, false, true
-	)
-	isi.custom_minimum_size.x = 560
-	isi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.add_child(isi)
-	add_child(_banner)
-	var tween := create_tween()
-	tween.tween_interval(6.5)
-	tween.tween_property(_banner, "modulate:a", 0.0, 1.0)
-	tween.tween_callback(_banner.hide)
-
 # ---------------------------------------------------------------- API untuk objek & manager
 
 func tambah_deskripsi(d: SejarahKaryaData) -> void:
@@ -250,8 +226,7 @@ func jumlah_di_tangan() -> int:
 # ---------------------------------------------------------------- internal
 
 func _tampilkan(panel: Control) -> void:
-	if _banner != null:
-		_banner.hide()
+	GameManager.hide_intro_banner()
 	if _aktif != null:
 		_aktif.visible = false
 	_aktif = panel

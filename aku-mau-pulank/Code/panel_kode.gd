@@ -25,13 +25,16 @@ static func buat(pos: Vector2, kode_benar: Array[int], pintu_node: Node2D, panel
 	var n := (load(SCENE) as PackedScene).instantiate() as PanelKode
 	n.name = "PanelKode"
 	n.position = pos
-	n.kode = kode_benar
-	n.pintu = pintu_node
-	n.ui = panel_ui
-	n.collision_layer = 2
-	n.collision_mask = 0
-	n.interact_name = "Masukkan kode"
+	n.pasang(kode_benar, pintu_node, panel_ui)
 	return n
+
+func pasang(kode_benar: Array[int], pintu_node: Node2D, panel_ui: Level3UI) -> void:
+	kode = kode_benar
+	pintu = pintu_node
+	ui = panel_ui
+	collision_layer = 2
+	collision_mask = 0
+	interact_name = "Masukkan kode"
 
 func _ready() -> void:
 	add_to_group("panel_kode")
@@ -59,8 +62,9 @@ func _buka_pintu() -> void:
 	terbuka = true
 	is_interactable = false
 	if pintu != null:
-		pintu.get_node("Pintu/CollisionShape2D").set_deferred("disabled", true)
-		pintu.hide()
+		var col := pintu.get_node_or_null("Pintu/CollisionShape2D") as CollisionShape2D
+		if col != null:
+			col.set_deferred("disabled", true)
 	if _bentuk != null:
 		_bentuk.set_deferred("disabled", true)   # keluar dari daftar interaksi pemain
 	InventoryUI.show_message("Pintu terbuka!")

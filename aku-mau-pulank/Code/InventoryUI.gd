@@ -80,103 +80,122 @@ func _ready() -> void:
 	_backdrop = UITheme.make_backdrop()
 	add_child(_backdrop)
 
-	# --- Panel Ransel & Submit Meja ---
+	# --- Panel Ransel & Submit Meja (proporsional untuk resolusi viewport 1152x648) ---
 	panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.visible = false
-	UITheme.style_parchment_panel(panel, 24, 20)
+	UITheme.style_parchment_panel(panel, 20, 14)
 	add_child(panel)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 12)
-	root.custom_minimum_size.x = 580
+	root.add_theme_constant_override("separation", 8)
+	root.custom_minimum_size.x = 680
 	panel.add_child(root)
 
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	_title_label = UITheme.make_title("Ransel", 22, false, false)
+	_title_label = UITheme.make_title("Ransel", 20, false, false)
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
-	var shortcut_lbl := UITheme.make_body("I / Esc untuk menutup", 13, true, false, false)
+	var shortcut_lbl := UITheme.make_body("I / Esc untuk menutup", 12, true, false, false)
 	shortcut_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(shortcut_lbl)
 	root.add_child(UITheme.make_divider(false))
 
-	# --- Bagian Meja Submit (2 slot batik) ---
+	# --- Bagian Meja Submit (2 slot batik di kanan petunjuk agar tinggi panel ringkas) ---
 	table_box = VBoxContainer.new()
-	table_box.add_theme_constant_override("separation", 10)
+	table_box.add_theme_constant_override("separation", 6)
 	root.add_child(table_box)
 
 	var table_card := PanelContainer.new()
-	UITheme.style_inner_box(table_card, 14, false)
+	UITheme.style_inner_box(table_card, 10, false)
 	table_box.add_child(table_card)
 
 	var table_inner := VBoxContainer.new()
-	table_inner.add_theme_constant_override("separation", 10)
+	table_inner.add_theme_constant_override("separation", 6)
 	table_card.add_child(table_inner)
 
-	hint_label = UITheme.make_body("", 15, false, false)
-	hint_label.custom_minimum_size.x = 520
-	table_inner.add_child(hint_label)
+	var table_top := HBoxContainer.new()
+	table_top.add_theme_constant_override("separation", 12)
+	table_inner.add_child(table_top)
 
-	table_status_label = UITheme.make_body("", 13, true, false)
-	table_inner.add_child(table_status_label)
+	hint_label = UITheme.make_body("", 13, false, false)
+	hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_label.custom_minimum_size.x = 340
+	table_top.add_child(hint_label)
 
 	drop_row = HBoxContainer.new()
 	drop_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	drop_row.add_theme_constant_override("separation", 16)
-	table_inner.add_child(drop_row)
+	drop_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	drop_row.add_theme_constant_override("separation", 10)
+	table_top.add_child(drop_row)
 	_ensure_drop_zones(2)
 
-	# --- Isi Ransel: Slot kiri + Detail kanan ---
+	table_status_label = UITheme.make_body("", 12, true, false)
+	table_status_label.custom_minimum_size.x = 620
+	table_inner.add_child(table_status_label)
+
+	# --- Isi Ransel: Slot kiri + Detail kanan (gambar & deskripsi berdampingan) ---
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 16)
+	body.add_theme_constant_override("separation", 12)
 	root.add_child(body)
 
 	var slot_col := VBoxContainer.new()
-	slot_col.add_theme_constant_override("separation", 8)
+	slot_col.add_theme_constant_override("separation", 6)
 	body.add_child(slot_col)
-	var bag_cap := UITheme.make_body("Slot Ransel", 13, true, false, false)
+	var bag_cap := UITheme.make_body("Slot Ransel", 12, true, false, false)
 	bag_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slot_col.add_child(bag_cap)
 	for i in Inventory.MAX_ITEMS:
 		var s := Slot.new()
 		s.index = i
-		_style_slot(s, i, 82)
+		_style_slot(s, i, 68)
 		slot_col.add_child(s)
 		bag_slots.append(s)
 
 	var detail_card := PanelContainer.new()
 	detail_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UITheme.style_inner_box(detail_card, 14, false)
+	UITheme.style_inner_box(detail_card, 10, false)
 	body.add_child(detail_card)
 
-	var detail := VBoxContainer.new()
-	detail.add_theme_constant_override("separation", 8)
-	detail_card.add_child(detail)
+	var detail_row := HBoxContainer.new()
+	detail_row.add_theme_constant_override("separation", 12)
+	detail_card.add_child(detail_row)
 
 	var img_frame := PanelContainer.new()
-	img_frame.add_theme_stylebox_override("panel", UITheme.make_box(Color(0.99, 0.97, 0.93, 1.0), UITheme.BORDER_SOFT, 1, 8, 8, 8))
-	detail.add_child(img_frame)
+	img_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	img_frame.add_theme_stylebox_override("panel", UITheme.make_box(Color(0.99, 0.97, 0.93, 1.0), UITheme.BORDER_SOFT, 1, 8, 6, 6))
+	detail_row.add_child(img_frame)
 	detail_image = TextureRect.new()
-	detail_image.custom_minimum_size = Vector2(260, 190)
+	detail_image.custom_minimum_size = Vector2(165, 165)
 	detail_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	detail_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	detail_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	img_frame.add_child(detail_image)
 
-	detail_name = UITheme.make_title("Pilih item", 20, false)
+	var detail := VBoxContainer.new()
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.custom_minimum_size.x = 360
+	detail.add_theme_constant_override("separation", 6)
+	detail_row.add_child(detail)
+
+	detail_name = UITheme.make_title("Pilih item", 18, false)
+	detail_name.custom_minimum_size.x = 340
 	detail.add_child(detail_name)
-	detail_region = UITheme.make_body("", 13, true, false)
+	detail_region = UITheme.make_body("", 12, true, false)
+	detail_region.custom_minimum_size.x = 340
 	detail_region.add_theme_color_override("font_color", UITheme.ACCENT_PRIMARY)
 	detail.add_child(detail_region)
-	detail_desc = UITheme.make_body("", 14, false, false)
-	detail_desc.custom_minimum_size.x = 320
+	detail_desc = UITheme.make_body("", 13, false, false)
+	detail_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_desc.custom_minimum_size.x = 340
 	detail.add_child(detail_desc)
 
 	var close_btn := Button.new()
 	close_btn.text = "Tutup"
+	close_btn.custom_minimum_size.y = 36
 	UITheme.style_button(close_btn, "secondary")
 	close_btn.pressed.connect(close)
 	root.add_child(close_btn)
@@ -208,9 +227,10 @@ func _ensure_drop_zones(count: int) -> void:
 		var idx := drop_zones.size()
 		var dz := DropZone.new()
 		dz.slot_index = idx
-		dz.custom_minimum_size = Vector2(156, 100)
+		dz.custom_minimum_size = Vector2(124, 84)
 		dz.expand_icon = true
 		dz.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dz.add_theme_font_size_override("font_size", 13)
 		UITheme.style_button(dz, "dropzone")
 		dz.pressed.connect(func(): if table: table.take_back(idx))
 		drop_row.add_child(dz)
@@ -245,6 +265,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 
 func open_backpack(t = null) -> void:
+	GameManager.hide_intro_banner()
 	table = t
 	table_box.visible = t != null
 	_title_label.text = "Meja Penyerahan Batik" if t != null else "Ransel"
@@ -253,6 +274,7 @@ func open_backpack(t = null) -> void:
 		_ensure_drop_zones(t.slot_count())
 	_backdrop.visible = true
 	panel.visible = true
+	panel.reset_size()
 	get_tree().paused = true
 	_refresh()
 

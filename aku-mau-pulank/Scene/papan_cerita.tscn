@@ -3,12 +3,6 @@
 [ext_resource type="Script" uid="uid://dm0r46snno521" path="res://Code/papan_cerita.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://ccmbmtie5amxw" path="res://Assets/Map/object.png" id="2_syk02"]
 
-[sub_resource type="LabelSettings" id="label_set"]
-font_size = 24
-font_color = Color(0.98, 0.94, 0.85, 1)
-outline_size = 8
-outline_color = Color(0, 0, 0, 1)
-
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(16, 6)
 
@@ -20,18 +14,6 @@ atlas = ExtResource("2_syk02")
 region = Rect2(16, 0, 32, 32)
 
 [node name="PapanCerita" type="Node2D" unique_id=1783937429]
-
-[node name="Label" type="Label" parent="." unique_id=633222503]
-texture_filter = 2
-z_index = 5
-offset_left = -24.0
-offset_top = -28.0
-offset_right = 168.0
-offset_bottom = 16.0
-scale = Vector2(0.25, 0.25)
-text = "PAPAN"
-label_settings = SubResource("label_set")
-horizontal_alignment = 1
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=846256639]
 

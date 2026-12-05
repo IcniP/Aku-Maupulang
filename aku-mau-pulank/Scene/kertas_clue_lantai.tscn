@@ -1,20 +1,26 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bivvxx2f5f4xu"]
 
-[ext_resource type="Script" path="res://Code/kertas_clue.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://Assets/Level3/kertas_clue_lantai.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://dva3ia8sgy0yy" path="res://Code/kertas_clue.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c6ewi40s6tmhm" path="res://Assets/Map/Modern tiles_Free/Interiors_free/16x16/Interiors_free_16x16.png" id="2_m2lb6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tksds"]
+atlas = ExtResource("2_m2lb6")
+region = Rect2(240, 112, 16, 32)
 
 [sub_resource type="CircleShape2D" id="Shape_jangkauan"]
 radius = 18.0
 
-[node name="KertasClueLantai" type="Area2D"]
+[node name="KertasClueLantai" type="Area2D" unique_id=564259296]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_script")
 
-[node name="Tampilan" type="Node2D" parent="."]
+[node name="Tampilan" type="Node2D" parent="." unique_id=436097130]
 
-[node name="Gambar" type="Sprite2D" parent="Tampilan"]
-texture = ExtResource("2_tex")
+[node name="Gambar" type="Sprite2D" parent="Tampilan" unique_id=1638112105]
+scale = Vector2(0.5625, 0.53125)
+texture = SubResource("AtlasTexture_tksds")
 
-[node name="Jangkauan" type="CollisionShape2D" parent="."]
+[node name="Jangkauan" type="CollisionShape2D" parent="." unique_id=1468491004]
+visible = false
 shape = SubResource("Shape_jangkauan")

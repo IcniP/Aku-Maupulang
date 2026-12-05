@@ -52,6 +52,8 @@ func _ready() -> void:
 		d.puzzle = active_puzzle
 		posisi_pintu = d.get_parent().position
 		d.opened.connect(_on_pintu_dibuka.bind(d))
+		if d.has_signal("entered_open_door"):
+			d.entered_open_door.connect(pindah_level)
 
 func _on_pintu_dibuka(door_node) -> void:
 	if _keluar_aktif:
@@ -59,7 +61,7 @@ func _on_pintu_dibuka(door_node) -> void:
 	_keluar_aktif = true
 	posisi_pintu = door_node.get_parent().position
 	level_selesai.emit()
-	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "LANJUT -> Level 3", _on_masuk_pintu)
+	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "", _on_masuk_pintu, false)
 	add_child(pemicu)
 
 func _on_masuk_pintu(body: Node2D) -> void:

@@ -41,14 +41,27 @@ var _keluar_aktif := false
 var _sedang_pindah := false
 var _jeda_toast := false
 
+var _slot_lantai_scene := PackedVector2Array()
+var _slot_dinding_scene := PackedVector2Array()
+var _titik_pojok_scene := PackedVector2Array()
+var _titik_kertas_lantai_scene := PackedVector2Array()
+var _titik_dinding_samping_scene := PackedVector2Array()
+var _titik_dinding_atas_scene := PackedVector2Array()
+var _placeholder_luar: Array[Node] = []
+
 @onready var _ysort: Node2D = $"Y-Sort"
 @onready var _pemain: Node2D = $"Y-Sort/Player"
 
 func _ready() -> void:
+	_kumpulkan_slot_scene()
 	_buang_pratinjau_editor()
 	var pintu_ada := PintuKeluar.cari_pintu(self)
 	if pintu_ada != null:
 		posisi_pintu = pintu_ada.global_position
+	var panel_ada := find_child("PanelKode", true, false) as PanelKode
+	if panel_ada != null:
+		posisi_panel = panel_ada.global_position
+	_sesuaikan_area_ruang()
 	var konf := _buat_konfigurasi(_muat_karya())
 	hasil = Level3Generator.buat(konf)
 	if not hasil.valid():
@@ -62,14 +75,88 @@ func _ready() -> void:
 	_bangun_kertas()
 	_cetak_debug()
 
-# level3.tscn memuat objek contoh (node "PratinjauEditor": patung, lukisan, kertas di semua slot) supaya ruangan
-# tidak tampak kosong saat dibuka di editor. Saat game jalan objek contoh langsung dibuang, lalu objek
-# sungguhan dipasang acak memakai scene yang sama (Scene/karya_*.tscn dan Scene/kertas_*.tscn).
+# Baca posisi patung, lukisan, kertas kode, dan kertas clue yang sudah ditempatkan di scene editor
+# (baik di dalam PratinjauEditor maupun langsung di bawah Level3/Y-Sort), sehingga posisi saat runtime
+# selalu mengikuti penataan di scene.
+func _kumpulkan_slot_scene() -> void:
+	_slot_lantai_scene.clear()
+	_slot_dinding_scene.clear()
+	_titik_pojok_scene.clear()
+	_titik_kertas_lantai_scene.clear()
+	_titik_dinding_samping_scene.clear()
+	_titik_dinding_atas_scene.clear()
+	_placeholder_luar.clear()
+
+	var wadah: Array[Node] = []
+	var pratinjau := get_node_or_null("PratinjauEditor")
+	if pratinjau != null:
+		var pratinjau_panel := pratinjau.get_node_or_null("PanelKode") as Node2D
+		if pratinjau_panel != null:
+			posisi_panel = pratinjau_panel.global_position
+		wadah.append(pratinjau)
+	wadah.append(self)
+	if _ysort != null:
+		wadah.append(_ysort)
+
+	for parent_node in wadah:
+		var dari_pratinjau := (parent_node == pratinjau)
+		for child in parent_node.get_children():
+			if not (child is Node2D):
+				continue
+			var n2d := child as Node2D
+			var sp := n2d.scene_file_path
+			var nm := String(n2d.name)
+			var terpakai := true
+			if sp.ends_with("karya_patung.tscn") or nm.begins_with("Patung"):
+				_tambah_titik_unik(_slot_lantai_scene, n2d.global_position)
+			elif sp.ends_with("karya_lukisan.tscn") or nm.begins_with("Lukisan"):
+				_tambah_titik_unik(_slot_dinding_scene, n2d.global_position)
+			elif sp.ends_with("kertas_kode.tscn") or nm.begins_with("KertasKode"):
+				_tambah_titik_unik(_titik_pojok_scene, n2d.global_position)
+			elif sp.ends_with("kertas_clue_lantai.tscn") or nm.begins_with("ClueLantai"):
+				_tambah_titik_unik(_titik_kertas_lantai_scene, n2d.global_position)
+			elif sp.ends_with("kertas_clue_dinding_atas.tscn") or nm.begins_with("ClueDindingAtas"):
+				_tambah_titik_unik(_titik_dinding_atas_scene, n2d.global_position)
+			elif sp.ends_with("kertas_clue_dinding_samping.tscn") or nm.begins_with("ClueDinding"):
+				_tambah_titik_unik(_titik_dinding_samping_scene, n2d.global_position)
+			else:
+				terpakai = false
+			if terpakai and not dari_pratinjau:
+				_placeholder_luar.append(n2d)
+
+func _tambah_titik_unik(daftar: PackedVector2Array, pos: Vector2) -> void:
+	for p in daftar:
+		if p.is_equal_approx(pos):
+			return
+	daftar.append(pos)
+
+# Sesuaikan batas ruangan otomatis dengan TileMapLayer & posisi kertas yang ditaruh di editor.
+func _sesuaikan_area_ruang() -> void:
+	var tm := get_node_or_null("TileMapLayer") as TileMapLayer
+	if tm != null and tm.tile_set != null:
+		var used := tm.get_used_rect()
+		if used.size.x > 0 and used.size.y > 0:
+			var ts := Vector2(tm.tile_set.tile_size)
+			var rect := Rect2(tm.to_global(Vector2(used.position) * ts), Vector2(used.size) * ts)
+			area_ruang = rect.grow(-4.0)
+	for daftar in [_titik_pojok_scene, _titik_kertas_lantai_scene, _titik_dinding_samping_scene]:
+		for p in daftar:
+			if not area_ruang.has_point(p):
+				area_ruang = area_ruang.expand(p).grow(2.0)
+
+# level3.tscn memuat objek slot di node "PratinjauEditor". Posisinya dibaca di _kumpulkan_slot_scene(),
+# lalu objek contoh dihapus agar objek sungguhan yang di-generate menempati titik-titik tersebut.
 func _buang_pratinjau_editor() -> void:
 	var pratinjau := get_node_or_null("PratinjauEditor")
 	if pratinjau != null:
 		remove_child(pratinjau)
 		pratinjau.free()
+	for n in _placeholder_luar:
+		if is_instance_valid(n):
+			if n.get_parent() != null:
+				n.get_parent().remove_child(n)
+			n.free()
+	_placeholder_luar.clear()
 
 # Muat SEMUA .tres di folder_karya (tangani akhiran .remap pada build ekspor).
 func _muat_karya() -> Array[ExhibitData]:
@@ -99,11 +186,29 @@ func _buat_konfigurasi(pool: Array[ExhibitData]) -> Level3Generator.Konfigurasi:
 	k.allow_zero = allow_zero
 	k.seed_awal = debug_seed
 	k.area_ruang = area_ruang
-	k.slot_dinding = Level3Generator.slot_garis(garis_dinding_y, garis_dinding_x, jumlah_slot_dinding)
-	k.slot_lantai = Level3Generator.slot_grid(area_lantai, kolom_lantai, baris_lantai)
-	k.titik_kertas_lantai = Level3Generator.slot_grid(area_kertas_lantai, kolom_kertas_lantai, baris_kertas_lantai)
-	k.titik_pojok = PackedVector2Array(titik_pojok)
-	k.titik_dinding_samping = PackedVector2Array(Level3Data.TITIK_DINDING_SAMPING)
+	var pakai_slot_scene := not _slot_dinding_scene.is_empty() or not _slot_lantai_scene.is_empty() \
+		or not _titik_pojok_scene.is_empty() or not _titik_kertas_lantai_scene.is_empty() \
+		or not _titik_dinding_samping_scene.is_empty() or not _titik_dinding_atas_scene.is_empty()
+	k.slot_dinding = _slot_dinding_scene if not _slot_dinding_scene.is_empty() \
+		else Level3Generator.slot_garis(garis_dinding_y, garis_dinding_x, jumlah_slot_dinding)
+	k.slot_lantai = _slot_lantai_scene if not _slot_lantai_scene.is_empty() \
+		else Level3Generator.slot_grid(area_lantai, kolom_lantai, baris_lantai)
+	k.titik_pojok = _titik_pojok_scene if not _titik_pojok_scene.is_empty() \
+		else PackedVector2Array(titik_pojok)
+	if not _titik_kertas_lantai_scene.is_empty() or not _titik_pojok_scene.is_empty():
+		var lantai_gabung := _titik_kertas_lantai_scene.duplicate()
+		for p in _titik_pojok_scene:
+			_tambah_titik_unik(lantai_gabung, p)
+		k.titik_kertas_lantai = lantai_gabung
+	else:
+		k.titik_kertas_lantai = Level3Generator.slot_grid(area_kertas_lantai, kolom_kertas_lantai, baris_kertas_lantai)
+	k.titik_dinding_samping = _titik_dinding_samping_scene if not _titik_dinding_samping_scene.is_empty() \
+		else PackedVector2Array(Level3Data.TITIK_DINDING_SAMPING)
+	k.titik_dinding_atas = _titik_dinding_atas_scene
+	k.izinkan_fallback_dinding_atas = not pakai_slot_scene
+	if pakai_slot_scene:
+		k.radius_slot = 18.0
+		k.radius_kertas = 24.0
 	k.titik_terlarang = PackedVector2Array([_pemain.position, posisi_pintu, posisi_panel])
 	return k
 
@@ -118,9 +223,16 @@ func _bangun_pintu_dan_panel() -> void:
 	if pintu == null:
 		pintu = PanelKode.buat_pintu(posisi_pintu)
 		_ysort.add_child(pintu)
-	panel_kode = PanelKode.buat(posisi_panel, hasil.kode, pintu, ui)
+	var lbl := pintu.get_node_or_null("Tulisan") as Label
+	if lbl != null:
+		lbl.text = "PINTU - Level 4"
+	panel_kode = find_child("PanelKode", true, false) as PanelKode
+	if panel_kode != null:
+		panel_kode.pasang(hasil.kode, pintu, ui)
+	else:
+		panel_kode = PanelKode.buat(posisi_panel, hasil.kode, pintu, ui)
+		_ysort.add_child(panel_kode)
 	panel_kode.level_selesai.connect(_on_level_selesai)
-	_ysort.add_child(panel_kode)
 
 # Kertas CLUE: informasi yang tersebar (lantai, dinding atas/kiri/kanan). Yang terselip di lukisan dipasang di _bangun_karya.
 func _bangun_clue() -> void:
@@ -149,10 +261,13 @@ func _on_level_selesai() -> void:
 		return
 	_keluar_aktif = true
 	if pintu != null:
+		var lbl := pintu.get_node_or_null("Tulisan") as Label
+		if lbl != null:
+			lbl.text = "LANJUT -> Level 4 (E)"
 		var interaksi := pintu.get_node_or_null("Interaksi")
 		if interaksi != null and interaksi.has_method("buka"):
 			interaksi.buka(pindah_level, "Masuk ke Level 4")
-	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "LANJUT -> Level 4", _on_masuk_pintu)
+	var pemicu := PintuKeluar.buat_pemicu_keluar(posisi_pintu, "", _on_masuk_pintu, false)
 	add_child(pemicu)
 
 func _on_masuk_pintu(body: Node2D) -> void:

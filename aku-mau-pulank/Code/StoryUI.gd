@@ -250,6 +250,7 @@ func _build_image_questions(puzzle: AksaraPuzzle) -> void:
 	image_questions_box.add_child(submit_btn)
 
 func _show() -> void:
+	GameManager.hide_intro_banner()
 	_backdrop.visible = true
 	panel.visible = true
 	get_tree().paused = true

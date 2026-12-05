@@ -23,6 +23,61 @@ const LEVEL_LABELS := {
 	"Level4": "Level 4  •  Ruang Sejarah",
 }
 
+const LEVEL_HINTS := {
+	"Game": {
+		"title": "Petunjuk  •  Level 1: Galeri Batik",
+		"banner": "Cari 2 batik dari daerah yang diminta di Meja Penyerahan untuk membuka pintu. Tekan [H] atau klik tombol Petunjuk kapan saja.",
+		"goal": "Membuka pintu ke Level 2 dengan menyerahkan 2 batik khas dari daerah yang diminta ke Meja Penyerahan.",
+		"steps": [
+			"Dekati [b]Meja Penyerahan[/b] lalu tekan [b]E[/b] untuk melihat daerah asal dan ciri-ciri 2 batik yang dibutuhkan.",
+			"Periksa [b]lemari-lemari[/b] di ruangan (tekan [b]E[/b]) untuk mengambil kain batik ke ransel (maksimal 3 slot).",
+			"Tekan [b]I[/b] untuk membuka ransel (atau [b]1–3[/b] untuk memilih slot), lalu amati gambar dan baca deskripsi tiap batik untuk mencocokkannya dengan ciri di meja.",
+			"Kembali ke [b]Meja Penyerahan (E)[/b], lalu [b]seret (drag)[/b] kedua batik yang sesuai ke kotak penyerahan. Klik kotak yang terisi bila ingin mengambilnya kembali.",
+			"Setelah kedua batik benar, pintu keluar akan terbuka — dekati pintu untuk lanjut ke Level 2.",
+		],
+		"tip": "Tips: Kamu tidak perlu menebak acak — cocokkan petunjuk motif di meja dengan gambar & deskripsi di ransel [I].",
+	},
+	"Level2": {
+		"title": "Petunjuk  •  Level 2: Ruang Aksara",
+		"banner": "Pelajari cerita beraksara di papan ruangan, lalu lengkapi soal di pintu keluar. Tekan [H] atau klik tombol Petunjuk kapan saja.",
+		"goal": "Membuka pintu ke Level 3 dengan menjawab soal kalimat beraksara Lampung di Pintu Soal.",
+		"steps": [
+			"Dekati [b]papan cerita[/b] yang ada di ruangan lalu tekan [b]E[/b] untuk membacanya.",
+			"Perhatikan baris [b]aksara[/b] dan teks [b]huruf latin[/b] tepat di bawahnya — setiap kata beraksara berpasangan dengan kata latin di bawahnya.",
+			"Dekati [b]Pintu Soal[/b] lalu tekan [b]E[/b] untuk melihat kalimat soal yang memiliki bagian kosong ([b]....[/b]).",
+			"Bandingkan bentuk aksara sebelum dan sesudah bagian kosong dengan papan cerita untuk mengetahui kata apa yang hilang.",
+			"Ketik kata yang hilang pada setiap kolom soal lalu tekan [b]Jawab Semua[/b]. Jika benar, pintu akan terbuka!",
+		],
+		"tip": "Tips: Kamu bisa membuka papan cerita dan pintu soal berulang kali untuk membandingkan bentuk aksaranya dengan teliti.",
+	},
+	"Level3": {
+		"title": "Petunjuk  •  Level 3: Ruang Pameran",
+		"banner": "Label karya pameran error dan kata-katanya berubah warna! Cari kertas kode dan baca semua label untuk menemukan 3 digit kode pintu. Tekan [H] untuk panduan.",
+		"goal": "Menemukan 3 angka kode rahasia untuk dimasukkan ke Panel Kode di samping pintu keluar.",
+		"steps": [
+			"Cari [b]3 Kertas Kode[/b] yang tersebar di sudut ruangan, lantai, atau terselip di dalam label karya (tekan [b]E[/b] untuk mengambil; jika terselip di label, klik [b]Ambil kertas terselip[/b]).",
+			"Tiap kertas kode memberi tahu [b]urutan digit (1, 2, atau 3)[/b] dan [b]warna kata[/b] yang harus dihitung.",
+			"Baca [b]semua 7 label karya[/b] (patung dan lukisan, tekan [b]E[/b]). Perhatikan kata-kata yang berwarna selain hitam.",
+			"Tekan [b]N[/b] kapan saja untuk membuka [b]Catatan[/b] — kertas kode yang ditemukan serta jumlah kata berwarna per label otomatis tercatat di sana.",
+			"[b]Jumlahkan[/b] banyak kata sesuai warna pada tiap kertas kode dari [b]semua label[/b] untuk mendapat masing-masing digit, lalu masukkan ke [b]Panel Kode (E)[/b] di samping pintu.",
+		],
+		"tip": "Tips: Ada juga kertas catatan teknisi di sekitar ruangan yang menjelaskan contoh cara membaca kotak kode & kamus warna.",
+	},
+	"Level4": {
+		"title": "Petunjuk  •  Level 4: Ruang Sejarah",
+		"banner": "Kertas deskripsi sejarah berceceran di ruangan! Ambil kertas deskripsi lalu pasangkan dengan lukisan sejarah yang tepat. Tekan [H] untuk panduan.",
+		"goal": "Mencocokkan semua lukisan sejarah dengan kertas deskripsi yang sesuai agar pintu keluar terbuka.",
+		"steps": [
+			"Jelajahi ruangan dan ambil semua [b]kertas deskripsi[/b] yang tersebar di lantai maupun sudut ruangan (dekati lalu tekan [b]E[/b]).",
+			"Tekan [b]N[/b] kapan saja untuk membaca daftar kertas deskripsi yang sedang kamu bawa.",
+			"Dekati [b]lukisan sejarah[/b] di ruangan lalu tekan [b]E[/b] untuk membuka dan mengamati gambarnya.",
+			"Pilih kertas deskripsi yang paling sesuai dengan gambar lukisan tersebut dari daftar di bawah gambar, lalu klik [b]Pasangkan Deskripsi Ini[/b].",
+			"Cocokkan seluruh lukisan sejarah hingga tuntas agar pintu keluar terbuka dan kamu bisa pulang!",
+		],
+		"tip": "Tips: Perhatikan detail tokoh, benda, atau peristiwa pada gambar lukisan lalu cari kata kunci yang cocok di kertas deskripsi.",
+	},
+}
+
 var mode: Mode = Mode.NORMAL
 var is_run_active := false
 var time_remaining: float = HARD_TIME_LIMIT
@@ -30,6 +85,9 @@ var elapsed_time: float = 0.0
 var is_game_over := false
 var is_victory := false
 var is_paused_menu := false
+var is_hint_open := false
+var _hint_was_paused := false
+var _current_scene_name := ""
 
 # Pengaturan
 var resolution_index: int = 1  # default 1280x720
@@ -43,11 +101,20 @@ var _in_gameplay := false
 var _hud_root: Control
 var _level_label: Label
 var _mode_label: Label
+var _hint_btn: Button
 var _timer_panel: PanelContainer
 var _timer_label: Label
+var _intro_banner: PanelContainer
+var _intro_banner_label: Label
+var _intro_banner_tween: Tween
 
-# Overlays (Pause / Settings / Game Over / Victory)
+# Overlays (Pause / Settings / Hint / Game Over / Victory)
 var _backdrop: ColorRect
+var _hint_panel: PanelContainer
+var _hint_title: Label
+var _hint_goal: RichTextLabel
+var _hint_steps: RichTextLabel
+var _hint_tip: Label
 var _pause_panel: PanelContainer
 var _pause_info_label: Label
 var _settings_panel: SettingsPanel
@@ -152,11 +219,70 @@ func _auto_return_to_menu() -> void:
 	if is_game_over:
 		return_to_main_menu()
 
+# ---------------------------------------------------------------- Petunjuk (Hint) per Level
+
+func toggle_hint() -> void:
+	if is_hint_open:
+		close_hint()
+	else:
+		open_hint()
+
+func open_hint() -> void:
+	if is_hint_open or not _in_gameplay or is_game_over or is_victory or is_paused_menu:
+		return
+	if not LEVEL_HINTS.has(_current_scene_name):
+		return
+	var data: Dictionary = LEVEL_HINTS[_current_scene_name]
+	_hint_title.text = String(data["title"])
+	_hint_goal.text = "[b]Tujuan:[/b]  %s" % String(data["goal"])
+	var lines: PackedStringArray = []
+	var steps: Array = data["steps"]
+	for i in steps.size():
+		lines.append("[b]%d.[/b] %s" % [i + 1, String(steps[i])])
+	_hint_steps.text = "\n".join(lines)
+	_hint_tip.text = String(data["tip"])
+	hide_intro_banner()
+	_hint_was_paused = get_tree().paused
+	is_hint_open = true
+	_backdrop.visible = true
+	_hint_panel.visible = true
+	get_tree().paused = true
+
+func close_hint() -> void:
+	if not is_hint_open:
+		return
+	is_hint_open = false
+	_backdrop.visible = false
+	_hint_panel.visible = false
+	get_tree().paused = _hint_was_paused
+
+func show_intro_banner(scene_name: String) -> void:
+	if _intro_banner == null or not LEVEL_HINTS.has(scene_name):
+		return
+	if _intro_banner_tween != null and _intro_banner_tween.is_valid():
+		_intro_banner_tween.kill()
+	_intro_banner_label.text = String(LEVEL_HINTS[scene_name]["banner"])
+	_intro_banner.modulate.a = 1.0
+	_intro_banner.visible = true
+	_intro_banner_tween = create_tween()
+	_intro_banner_tween.tween_interval(6.5)
+	_intro_banner_tween.tween_property(_intro_banner, "modulate:a", 0.0, 1.0)
+	_intro_banner_tween.tween_callback(_intro_banner.hide)
+
+func hide_intro_banner() -> void:
+	if _intro_banner_tween != null and _intro_banner_tween.is_valid():
+		_intro_banner_tween.kill()
+	if _intro_banner != null:
+		_intro_banner.visible = false
+
 # ---------------------------------------------------------------- Pause (Esc)
 
 func open_pause() -> void:
 	if not _in_gameplay or is_game_over or is_victory:
 		return
+	if is_hint_open:
+		close_hint()
+	hide_intro_banner()
 	is_paused_menu = true
 	_pause_info_label.text = "%s  •  Mode %s" % [
 		_level_label.text,
@@ -185,7 +311,24 @@ func _close_pause_settings() -> void:
 	_settings_panel.visible = false
 	_pause_panel.visible = true
 
+func _input(event: InputEvent) -> void:
+	if not is_hint_open:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		close_hint()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+		close_hint()
+		get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+		if _in_gameplay and not is_game_over and not is_victory and not is_paused_menu and not is_hint_open:
+			var focused := get_viewport().gui_get_focus_owner()
+			if not (focused is LineEdit) and not (focused is TextEdit):
+				open_hint()
+				get_viewport().set_input_as_handled()
+				return
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	if _settings_panel.visible and is_paused_menu:
@@ -296,17 +439,27 @@ static func format_time(seconds: float) -> String:
 # ---------------------------------------------------------------- Sinkronisasi scene & UI
 
 func _sync_scene(scene: Node) -> void:
+	var prev_scene := _last_scene
 	_last_scene = scene
 	var scene_name: String = String(scene.name) if scene != null else ""
+	_current_scene_name = scene_name
 	_in_gameplay = LEVEL_LABELS.has(scene_name)
 	_hud_root.visible = _in_gameplay
+	if is_hint_open:
+		is_hint_open = false
+		_hint_panel.visible = false
+		_backdrop.visible = false
+		get_tree().paused = false
 	if _in_gameplay:
 		_level_label.text = LEVEL_LABELS[scene_name]
 		_mode_label.text = "[Esc] Jeda"
 		_timer_panel.visible = is_run_active and mode == Mode.HARD
 		_update_timer_ui()
 		InventoryUI.set_hotbar_visible(scene_name == "Game")
+		if scene != prev_scene:
+			show_intro_banner(scene_name)
 	else:
+		hide_intro_banner()
 		InventoryUI.set_hotbar_visible(false)
 
 func _update_timer_ui() -> void:
@@ -325,10 +478,13 @@ func _update_timer_ui() -> void:
 
 func _hide_all_overlays() -> void:
 	is_paused_menu = false
+	is_hint_open = false
 	_backdrop.visible = false
+	_hint_panel.visible = false
 	_pause_panel.visible = false
 	_settings_panel.visible = false
 	_end_panel.visible = false
+	hide_intro_banner()
 
 # ---------------------------------------------------------------- Pembangun UI
 
@@ -339,15 +495,21 @@ func _build_hud() -> void:
 	_hud_root.visible = false
 	add_child(_hud_root)
 
-	# Kiri atas: info level + tombol Esc
+	# Kiri atas: pil info level + tombol indikator Petunjuk [H]
+	var top_left_row := HBoxContainer.new()
+	top_left_row.position = Vector2(16, 16)
+	top_left_row.add_theme_constant_override("separation", 10)
+	top_left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.add_child(top_left_row)
+
 	var left_pill := PanelContainer.new()
 	UITheme.style_hud_pill(left_pill)
-	left_pill.position = Vector2(16, 16)
 	left_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_root.add_child(left_pill)
+	top_left_row.add_child(left_pill)
 
 	var left_row := HBoxContainer.new()
 	left_row.add_theme_constant_override("separation", 14)
+	left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left_pill.add_child(left_row)
 
 	_level_label = UITheme.make_title("Level 1", 15, true, false)
@@ -355,6 +517,15 @@ func _build_hud() -> void:
 
 	_mode_label = UITheme.make_body("[Esc] Jeda", 13, true, true, false)
 	left_row.add_child(_mode_label)
+
+	_hint_btn = Button.new()
+	_hint_btn.text = "?  Petunjuk [H]"
+	_hint_btn.tooltip_text = "Buka petunjuk cara menyelesaikan level ini (tekan H)"
+	_hint_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hint_btn.add_theme_font_size_override("font_size", 14)
+	UITheme.style_button(_hint_btn, "primary")
+	_hint_btn.pressed.connect(toggle_hint)
+	top_left_row.add_child(_hint_btn)
 
 	# Kanan atas: Timer Mode Hard
 	_timer_panel = PanelContainer.new()
@@ -370,9 +541,93 @@ func _build_hud() -> void:
 	_timer_label = UITheme.make_title("WAKTU  10:00", 18, true, false)
 	_timer_panel.add_child(_timer_label)
 
+	# Banner petunjuk singkat di awal setiap level (memudar otomatis)
+	_intro_banner = PanelContainer.new()
+	_intro_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UITheme.style_dark_panel(_intro_banner, 18, 12)
+	_intro_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_intro_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_intro_banner.grow_vertical = Control.GROW_DIRECTION_END
+	_intro_banner.offset_top = 74
+	_intro_banner.offset_bottom = 74
+	_intro_banner.visible = false
+	_hud_root.add_child(_intro_banner)
+
+	_intro_banner_label = UITheme.make_body("", 14, false, true)
+	_intro_banner_label.custom_minimum_size.x = 560
+	_intro_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro_banner.add_child(_intro_banner_label)
+
 func _build_overlays() -> void:
 	_backdrop = UITheme.make_backdrop()
 	add_child(_backdrop)
+
+	# --- Panel Petunjuk (Hint) ---
+	_hint_panel = PanelContainer.new()
+	_hint_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_hint_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_hint_panel.visible = false
+	UITheme.style_parchment_panel(_hint_panel, 24, 18)
+	add_child(_hint_panel)
+
+	var h_col := VBoxContainer.new()
+	h_col.add_theme_constant_override("separation", 10)
+	h_col.custom_minimum_size.x = 600
+	_hint_panel.add_child(h_col)
+
+	var h_head := HBoxContainer.new()
+	h_col.add_child(h_head)
+	_hint_title = UITheme.make_title("Petunjuk Level", 20, false, false)
+	_hint_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h_head.add_child(_hint_title)
+	var h_close_hint := UITheme.make_body("H / Esc untuk menutup", 12, true, false, false)
+	h_close_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h_head.add_child(h_close_hint)
+	h_col.add_child(UITheme.make_divider(false))
+
+	var goal_card := PanelContainer.new()
+	UITheme.style_inner_box(goal_card, 10, false)
+	h_col.add_child(goal_card)
+	_hint_goal = RichTextLabel.new()
+	_hint_goal.bbcode_enabled = true
+	_hint_goal.fit_content = true
+	_hint_goal.scroll_active = false
+	_hint_goal.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_hint_goal.custom_minimum_size.x = 576
+	_hint_goal.add_theme_font_size_override("normal_font_size", 14)
+	_hint_goal.add_theme_font_size_override("bold_font_size", 14)
+	_hint_goal.add_theme_color_override("default_color", UITheme.TEXT_DARK)
+	goal_card.add_child(_hint_goal)
+
+	var steps_heading := UITheme.make_title("Cara Menyelesaikan:", 15, false, false)
+	h_col.add_child(steps_heading)
+
+	var steps_card := PanelContainer.new()
+	steps_card.add_theme_stylebox_override("panel", UITheme.make_box(Color(0.99, 0.975, 0.94, 1.0), UITheme.BORDER_SOFT, 1, 10, 14, 12))
+	h_col.add_child(steps_card)
+	_hint_steps = RichTextLabel.new()
+	_hint_steps.bbcode_enabled = true
+	_hint_steps.fit_content = true
+	_hint_steps.scroll_active = false
+	_hint_steps.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_hint_steps.custom_minimum_size.x = 572
+	_hint_steps.add_theme_font_size_override("normal_font_size", 14)
+	_hint_steps.add_theme_font_size_override("bold_font_size", 14)
+	_hint_steps.add_theme_color_override("default_color", UITheme.TEXT_DARK)
+	steps_card.add_child(_hint_steps)
+
+	_hint_tip = UITheme.make_body("", 13, true, false)
+	_hint_tip.custom_minimum_size.x = 590
+	h_col.add_child(_hint_tip)
+
+	var h_ok := Button.new()
+	h_ok.text = "Mengerti"
+	h_ok.custom_minimum_size.y = 38
+	UITheme.style_button(h_ok, "primary")
+	h_ok.pressed.connect(close_hint)
+	h_col.add_child(h_ok)
 
 	# --- Panel Pause ---
 	_pause_panel = PanelContainer.new()
