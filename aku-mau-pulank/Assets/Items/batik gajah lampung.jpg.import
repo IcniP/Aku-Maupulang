@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hiludxqhb6ua"
-path="res://.godot/imported/batik_lampung_gajah.png-e2792d10804104807b730be65726428a.ctex"
+uid="uid://casyn61ib3k06"
+path="res://.godot/imported/batik gajah lampung.jpg-39ab1ce18c971980b78a98978083db3e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Items/batik_lampung_gajah.png"
-dest_files=["res://.godot/imported/batik_lampung_gajah.png-e2792d10804104807b730be65726428a.ctex"]
+source_file="res://Assets/Items/batik gajah lampung.jpg"
+dest_files=["res://.godot/imported/batik gajah lampung.jpg-39ab1ce18c971980b78a98978083db3e.ctex"]
 
 [params]
 

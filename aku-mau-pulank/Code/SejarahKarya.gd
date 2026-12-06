@@ -8,7 +8,9 @@ const SCENE_LUKISAN := "res://Scene/karya_lukisan_sejarah.tscn"
 
 var data: SejarahKaryaData
 var ui: SejarahUI
+var terpasang: SejarahKaryaData = null
 var cocok := false
+var terkunci := false
 var _penanda: Label
 
 static func buat(d: SejarahKaryaData, pos: Vector2, panel_ui: SejarahUI) -> SejarahKarya:
@@ -35,8 +37,33 @@ func interact() -> void:
 	ui.buka_karya(self)
 	await ui.closed
 
+# Memasang deskripsi ke lukisan secara netral (tidak memberi tahu benar/salah).
+func pasang_deskripsi(d: SejarahKaryaData) -> void:
+	terpasang = d
+	interact_name = "Lihat Lukisan (Terisi)"
+	if _penanda != null:
+		_penanda.text = "•"
+		_penanda.modulate = Color(1.0, 0.85, 0.35, 1.0)
+		_penanda.visible = true
+
+# Mengambil kembali deskripsi dari lukisan (boleh dilakukan baik benar maupun salah, selama belum terkunci).
+func lepas_deskripsi() -> SejarahKaryaData:
+	var lama := terpasang
+	terpasang = null
+	interact_name = "Lihat Lukisan"
+	if _penanda != null:
+		_penanda.visible = false
+	return lama
+
+func is_benar() -> bool:
+	return terpasang != null and data != null and terpasang.id == data.id
+
+# Dipanggil hanya saat seluruh 6/6 pasangan sudah diverifikasi benar di objek Cek Jawaban.
 func tandai_cocok() -> void:
 	cocok = true
-	interact_name = "Lihat Lukisan (Cocok)"
+	terkunci = true
+	interact_name = "Lihat Lukisan (Benar)"
 	if _penanda != null:
+		_penanda.text = "v"
+		_penanda.modulate = Color.WHITE
 		_penanda.visible = true

@@ -67,5 +67,6 @@ func _buka_pintu() -> void:
 			col.set_deferred("disabled", true)
 	if _bentuk != null:
 		_bentuk.set_deferred("disabled", true)   # keluar dari daftar interaksi pemain
+	GameManager.play_door_unlock_sfx()
 	InventoryUI.show_message("Pintu terbuka!")
 	level_selesai.emit()

@@ -1,40 +1,52 @@
 class_name UITheme
 extends RefCounted
-# Tema UI terpadu bergaya Museum Nusantara (kayu jati, emas lembut, dan kertas perkamen hangat).
+# Tema UI terpadu bergaya modern-editorial bersih (terinspirasi guide panel modern, tanpa hiasan berlebih)
+# dengan palet warna khas Siger Lampung & Batik Nusantara:
+#   - Eboni Soga (hitam-coklat hangat untuk frame & tab aktif)
+#   - Kain Mori Gading (putih-gading bersih untuk bidang baca & kartu)
+#   - Emas Siger Lampung (aksen garis kiri, judul, dan tombol utama)
+#   - Merah Tapis Lampung (aksen peringatan / mode hard / hapus)
 
-const BG_DARK := Color(0.11, 0.085, 0.065, 0.95)
-const BG_MENU := Color(0.14, 0.105, 0.08, 0.96)
-const BG_DIM := Color(0.04, 0.03, 0.02, 0.68)
-const CARD_BG := Color(0.96, 0.93, 0.87, 0.99)
-const CARD_INNER := Color(0.90, 0.85, 0.76, 1.0)
-const CARD_HOVER := Color(0.94, 0.89, 0.80, 1.0)
-const BORDER_GOLD := Color(0.78, 0.60, 0.30, 1.0)
-const BORDER_WOOD := Color(0.45, 0.32, 0.20, 1.0)
-const BORDER_SOFT := Color(0.75, 0.67, 0.55, 1.0)
+# --- Palet Inti Siger Lampung & Batik ---
+const BG_DARK := Color(0.115, 0.098, 0.086, 0.95)       # Eboni soga (HUD & bar atas)
+const BG_MENU := Color(0.135, 0.114, 0.098, 0.98)       # Panel gelap & item aktif
+const BG_DIM := Color(0.05, 0.04, 0.035, 0.72)          # Backdrop modal
+const CARD_BG := Color(0.925, 0.914, 0.886, 0.99)       # Kain mori gading (kanvas modal)
+const CARD_INNER := Color(0.984, 0.978, 0.964, 1.0)     # Putih gading bersih (kartu dalam)
+const CARD_HOVER := Color(0.953, 0.933, 0.890, 1.0)     # Hover kartu lembut
 
-const ACCENT_PRIMARY := Color(0.68, 0.43, 0.16, 1.0)
-const ACCENT_PRIMARY_HOVER := Color(0.78, 0.52, 0.22, 1.0)
-const ACCENT_PRIMARY_PRESSED := Color(0.55, 0.34, 0.12, 1.0)
+const BORDER_GOLD := Color(0.835, 0.643, 0.216, 1.0)    # Emas Siger Lampung
+const SIGER_GOLD_BAR := Color(0.675, 0.545, 0.285, 1.0) # Bar emas hangat (header bagian)
+const BORDER_WOOD := Color(0.185, 0.155, 0.132, 1.0)    # Frame luar gelap tajam
+const BORDER_SOFT := Color(0.815, 0.785, 0.725, 1.0)    # Garis tipis halus antar kartu
 
-const ACCENT_SECONDARY := Color(0.28, 0.22, 0.17, 1.0)
-const ACCENT_SECONDARY_HOVER := Color(0.37, 0.29, 0.22, 1.0)
-const ACCENT_SECONDARY_PRESSED := Color(0.22, 0.17, 0.13, 1.0)
+const ACCENT_PRIMARY := Color(0.785, 0.585, 0.175, 1.0)         # Emas Siger tombol utama
+const ACCENT_PRIMARY_HOVER := Color(0.870, 0.675, 0.245, 1.0)
+const ACCENT_PRIMARY_PRESSED := Color(0.650, 0.470, 0.125, 1.0)
 
-const ACCENT_SUCCESS := Color(0.19, 0.48, 0.30, 1.0)
-const ACCENT_SUCCESS_HOVER := Color(0.25, 0.58, 0.37, 1.0)
-const ACCENT_SUCCESS_PRESSED := Color(0.14, 0.38, 0.23, 1.0)
+const ACCENT_SECONDARY := Color(0.984, 0.978, 0.964, 1.0)       # Pil putih-gading bersih
+const ACCENT_SECONDARY_HOVER := Color(0.945, 0.915, 0.850, 1.0)
+const ACCENT_SECONDARY_PRESSED := Color(0.890, 0.845, 0.755, 1.0)
 
-const ACCENT_DANGER := Color(0.66, 0.21, 0.19, 1.0)
-const ACCENT_DANGER_HOVER := Color(0.78, 0.27, 0.24, 1.0)
-const ACCENT_DANGER_PRESSED := Color(0.52, 0.16, 0.14, 1.0)
+const ACCENT_DARK_BTN := Color(0.175, 0.148, 0.126, 1.0)        # Pil gelap untuk panel gelap
+const ACCENT_DARK_BTN_HOVER := Color(0.245, 0.205, 0.170, 1.0)
+const ACCENT_DARK_BTN_PRESSED := Color(0.125, 0.105, 0.090, 1.0)
 
-const TEXT_DARK := Color(0.15, 0.11, 0.08, 1.0)
-const TEXT_MUTED := Color(0.42, 0.35, 0.28, 1.0)
-const TEXT_LIGHT := Color(0.97, 0.94, 0.88, 1.0)
-const TEXT_LIGHT_MUTED := Color(0.78, 0.72, 0.63, 1.0)
-const TEXT_GOLD := Color(0.95, 0.80, 0.46, 1.0)
-const TEXT_WARN := Color(0.95, 0.68, 0.24, 1.0)
-const TEXT_DANGER := Color(0.95, 0.36, 0.32, 1.0)
+const ACCENT_SUCCESS := Color(0.165, 0.490, 0.305, 1.0)
+const ACCENT_SUCCESS_HOVER := Color(0.220, 0.590, 0.375, 1.0)
+const ACCENT_SUCCESS_PRESSED := Color(0.125, 0.390, 0.240, 1.0)
+
+const ACCENT_DANGER := Color(0.575, 0.135, 0.135, 1.0)          # Merah Tapis Lampung
+const ACCENT_DANGER_HOVER := Color(0.685, 0.185, 0.185, 1.0)
+const ACCENT_DANGER_PRESSED := Color(0.450, 0.095, 0.095, 1.0)
+
+const TEXT_DARK := Color(0.125, 0.105, 0.090, 1.0)      # Tinta gelap kontras tinggi
+const TEXT_MUTED := Color(0.420, 0.380, 0.330, 1.0)     # Abu-coklat tenang
+const TEXT_LIGHT := Color(0.972, 0.958, 0.925, 1.0)     # Gading terang
+const TEXT_LIGHT_MUTED := Color(0.755, 0.720, 0.655, 1.0)
+const TEXT_GOLD := Color(0.915, 0.760, 0.360, 1.0)      # Emas Siger terang di atas gelap
+const TEXT_WARN := Color(0.950, 0.690, 0.240, 1.0)
+const TEXT_DANGER := Color(0.940, 0.350, 0.310, 1.0)
 
 static var _cached_theme: Theme
 
@@ -42,9 +54,9 @@ static func make_box(
 	bg: Color,
 	border: Color = Color.TRANSPARENT,
 	border_w: int = 0,
-	radius: int = 10,
-	pad_x: int = 16,
-	pad_y: int = 12,
+	radius: int = 4,
+	pad_x: int = 14,
+	pad_y: int = 10,
 	shadow: int = 0
 ) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -59,132 +71,274 @@ static func make_box(
 	s.content_margin_bottom = pad_y
 	if shadow > 0:
 		s.shadow_size = shadow
-		s.shadow_color = Color(0, 0, 0, 0.35)
+		s.shadow_color = Color(0, 0, 0, 0.30)
 		s.shadow_offset = Vector2(0, 4)
+	return s
+
+# Kartu khas dengan aksen garis vertikal kiri (seperti panel guide modern dalam warna Emas Siger).
+static func make_accent_box(
+	bg: Color,
+	left_accent: Color,
+	soft_border: Color,
+	left_w: int = 4,
+	radius: int = 3,
+	pad_x: int = 14,
+	pad_y: int = 10,
+	shadow: int = 0
+) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_width_left = left_w
+	s.border_width_top = 1
+	s.border_width_right = 1
+	s.border_width_bottom = 1
+	s.border_color = soft_border
+	# Godot 4 StyleBoxFlat memakai satu border_color, jadi gunakan left_accent agar aksen kiri kuat
+	s.border_color = left_accent
+	s.border_width_top = 0
+	s.border_width_right = 0
+	s.border_width_bottom = 1
+	s.set_corner_radius_all(radius)
+	s.content_margin_left = pad_x
+	s.content_margin_right = pad_x
+	s.content_margin_top = pad_y
+	s.content_margin_bottom = pad_y
+	if shadow > 0:
+		s.shadow_size = shadow
+		s.shadow_color = Color(0, 0, 0, 0.24)
+		s.shadow_offset = Vector2(0, 3)
 	return s
 
 static func get_theme() -> Theme:
 	if _cached_theme != null:
 		return _cached_theme
 	var t := Theme.new()
-	t.default_font_size = 15
+	t.default_font_size = 14
 
-	# Button default (warm wood)
-	t.set_stylebox("normal", "Button", make_box(ACCENT_SECONDARY, BORDER_WOOD, 1, 8, 14, 9))
-	t.set_stylebox("hover", "Button", make_box(ACCENT_SECONDARY_HOVER, BORDER_GOLD, 1, 8, 14, 9))
-	t.set_stylebox("pressed", "Button", make_box(ACCENT_SECONDARY_PRESSED, BORDER_GOLD, 1, 8, 14, 9))
-	t.set_stylebox("focus", "Button", make_box(ACCENT_SECONDARY_HOVER, BORDER_GOLD, 2, 8, 14, 9))
-	t.set_stylebox("disabled", "Button", make_box(Color(0.35, 0.31, 0.27, 0.65), BORDER_SOFT, 1, 8, 14, 9))
-	t.set_color("font_color", "Button", TEXT_LIGHT)
-	t.set_color("font_hover_color", "Button", Color.WHITE)
-	t.set_color("font_pressed_color", "Button", TEXT_GOLD)
-	t.set_color("font_disabled_color", "Button", Color(0.80, 0.76, 0.70, 0.7))
+	# Default Button (pil gading bersih)
+	t.set_stylebox("normal", "Button", make_box(ACCENT_SECONDARY, BORDER_SOFT, 1, 18, 16, 8))
+	t.set_stylebox("hover", "Button", make_box(ACCENT_SECONDARY_HOVER, BORDER_GOLD, 1, 18, 16, 8))
+	t.set_stylebox("pressed", "Button", make_box(ACCENT_SECONDARY_PRESSED, BORDER_GOLD, 1, 18, 16, 8))
+	t.set_stylebox("focus", "Button", make_box(ACCENT_SECONDARY_HOVER, BORDER_GOLD, 2, 18, 16, 8))
+	t.set_stylebox("disabled", "Button", make_box(Color(0.88, 0.86, 0.82, 0.75), BORDER_SOFT, 1, 18, 16, 8))
+	t.set_color("font_color", "Button", TEXT_DARK)
+	t.set_color("font_hover_color", "Button", TEXT_DARK)
+	t.set_color("font_pressed_color", "Button", TEXT_DARK)
+	t.set_color("font_disabled_color", "Button", TEXT_MUTED)
 
-	# LineEdit
-	t.set_stylebox("normal", "LineEdit", make_box(Color(1.0, 0.985, 0.95, 1.0), BORDER_WOOD, 2, 8, 12, 8))
-	t.set_stylebox("focus", "LineEdit", make_box(Color(1.0, 0.99, 0.97, 1.0), ACCENT_PRIMARY, 2, 8, 12, 8))
+	# LineEdit (bersih dengan aksen bawah/border emas saat fokus)
+	t.set_stylebox("normal", "LineEdit", make_box(Color.WHITE, BORDER_SOFT, 1, 4, 12, 8))
+	t.set_stylebox("focus", "LineEdit", make_box(Color.WHITE, BORDER_GOLD, 2, 4, 12, 8))
 	t.set_color("font_color", "LineEdit", TEXT_DARK)
 	t.set_color("font_placeholder_color", "LineEdit", TEXT_MUTED)
 	t.set_color("caret_color", "LineEdit", ACCENT_PRIMARY)
 
-	# PanelContainer default (parchment)
-	t.set_stylebox("panel", "PanelContainer", make_box(CARD_BG, BORDER_WOOD, 2, 12, 20, 18, 12))
+	# PanelContainer default
+	t.set_stylebox("panel", "PanelContainer", make_box(CARD_BG, BORDER_WOOD, 3, 8, 20, 16, 12))
 
-	# HSeparator
+	# HSeparator (garis halus)
 	var sep := StyleBoxLine.new()
-	sep.color = Color(0.55, 0.44, 0.32, 0.4)
+	sep.color = Color(0.55, 0.49, 0.40, 0.30)
 	sep.thickness = 1
 	t.set_stylebox("separator", "HSeparator", sep)
 
-	# HSlider
-	t.set_stylebox("slider", "HSlider", make_box(Color(0.24, 0.19, 0.15, 1.0), BORDER_WOOD, 1, 6, 4, 4))
-	t.set_stylebox("grabber_area", "HSlider", make_box(ACCENT_PRIMARY, BORDER_GOLD, 1, 6, 4, 4))
-	t.set_stylebox("grabber_area_highlight", "HSlider", make_box(ACCENT_PRIMARY_HOVER, BORDER_GOLD, 1, 6, 4, 4))
+	# HSlider (bar tipis modern dengan warna Emas Siger)
+	t.set_stylebox("slider", "HSlider", make_box(Color(0.24, 0.20, 0.17, 1.0), Color(0.45, 0.38, 0.28, 0.6), 1, 4, 4, 4))
+	t.set_stylebox("grabber_area", "HSlider", make_box(BORDER_GOLD, BORDER_GOLD, 0, 4, 4, 4))
+	t.set_stylebox("grabber_area_highlight", "HSlider", make_box(TEXT_GOLD, TEXT_GOLD, 0, 4, 4, 4))
 
-	# ItemList
-	t.set_stylebox("panel", "ItemList", make_box(Color(0.99, 0.97, 0.93, 1.0), BORDER_SOFT, 1, 8, 6, 6))
-	t.set_stylebox("selected", "ItemList", make_box(ACCENT_PRIMARY, BORDER_GOLD, 1, 6, 8, 6))
-	t.set_stylebox("selected_focus", "ItemList", make_box(ACCENT_PRIMARY, BORDER_GOLD, 1, 6, 8, 6))
+	# ItemList (item tak terpilih = putih bersih; terpilih = Eboni Soga + garis kiri Emas Siger!)
+	t.set_stylebox("panel", "ItemList", make_box(CARD_INNER, BORDER_SOFT, 1, 4, 6, 6))
+	var sel_box := StyleBoxFlat.new()
+	sel_box.bg_color = BG_MENU
+	sel_box.border_width_left = 4
+	sel_box.border_color = BORDER_GOLD
+	sel_box.set_corner_radius_all(3)
+	sel_box.content_margin_left = 10
+	sel_box.content_margin_right = 8
+	sel_box.content_margin_top = 6
+	sel_box.content_margin_bottom = 6
+	t.set_stylebox("selected", "ItemList", sel_box)
+	t.set_stylebox("selected_focus", "ItemList", sel_box)
 	t.set_color("font_color", "ItemList", TEXT_DARK)
-	t.set_color("font_selected_color", "ItemList", Color.WHITE)
+	t.set_color("font_selected_color", "ItemList", TEXT_GOLD)
 
 	# OptionButton / PopupMenu
-	t.set_stylebox("panel", "PopupMenu", make_box(BG_MENU, BORDER_GOLD, 1, 8, 8, 8, 8))
-	t.set_stylebox("hover", "PopupMenu", make_box(ACCENT_PRIMARY, BORDER_GOLD, 0, 6, 8, 6))
+	t.set_stylebox("panel", "PopupMenu", make_box(BG_MENU, BORDER_GOLD, 1, 4, 6, 6, 8))
+	t.set_stylebox("hover", "PopupMenu", make_box(Color(0.26, 0.21, 0.16, 1.0), BORDER_GOLD, 0, 3, 8, 6))
 	t.set_color("font_color", "PopupMenu", TEXT_LIGHT)
-	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	t.set_color("font_hover_color", "PopupMenu", TEXT_GOLD)
 
 	_cached_theme = t
 	return t
 
-static func style_parchment_panel(p: PanelContainer, pad_x: int = 22, pad_y: int = 18) -> void:
+# Panel modal terang: bidang kain mori gading dibingkai frame gelap tegas Eboni Soga.
+static func style_parchment_panel(p: PanelContainer, pad_x: int = 20, pad_y: int = 16) -> void:
 	p.theme = get_theme()
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	p.add_theme_stylebox_override("panel", make_box(CARD_BG, BORDER_WOOD, 2, 14, pad_x, pad_y, 14))
+	var box := StyleBoxFlat.new()
+	box.bg_color = CARD_BG
+	box.border_width_left = 3
+	box.border_width_right = 3
+	box.border_width_bottom = 3
+	box.border_width_top = 5
+	box.border_color = BORDER_WOOD
+	box.set_corner_radius_all(8)
+	box.content_margin_left = pad_x
+	box.content_margin_right = pad_x
+	box.content_margin_top = pad_y
+	box.content_margin_bottom = pad_y
+	box.shadow_size = 16
+	box.shadow_color = Color(0, 0, 0, 0.42)
+	box.shadow_offset = Vector2(0, 6)
+	p.add_theme_stylebox_override("panel", box)
 
-static func style_dark_panel(p: PanelContainer, pad_x: int = 26, pad_y: int = 22) -> void:
+# Panel gelap: Eboni Soga dengan garis atas Emas Siger tegas (Pause, Settings, Victory/Game Over).
+static func style_dark_panel(p: PanelContainer, pad_x: int = 24, pad_y: int = 20) -> void:
 	p.theme = get_theme()
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	p.add_theme_stylebox_override("panel", make_box(BG_MENU, BORDER_GOLD, 2, 14, pad_x, pad_y, 16))
+	var box := StyleBoxFlat.new()
+	box.bg_color = BG_MENU
+	box.border_width_left = 1
+	box.border_width_right = 1
+	box.border_width_bottom = 1
+	box.border_width_top = 4
+	box.border_color = BORDER_GOLD
+	box.set_corner_radius_all(6)
+	box.content_margin_left = pad_x
+	box.content_margin_right = pad_x
+	box.content_margin_top = pad_y
+	box.content_margin_bottom = pad_y
+	box.shadow_size = 16
+	box.shadow_color = Color(0, 0, 0, 0.45)
+	box.shadow_offset = Vector2(0, 6)
+	p.add_theme_stylebox_override("panel", box)
 
+# HUD bar modern: Eboni Soga tajam dengan aksen garis kiri Emas Siger.
 static func style_hud_pill(p: PanelContainer, border: Color = BORDER_GOLD) -> void:
 	p.theme = get_theme()
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	p.add_theme_stylebox_override("panel", make_box(BG_DARK, border, 2, 10, 14, 8, 6))
+	var box := StyleBoxFlat.new()
+	box.bg_color = BG_DARK
+	box.border_width_left = 4
+	box.border_width_top = 1
+	box.border_width_right = 1
+	box.border_width_bottom = 1
+	box.border_color = border
+	box.set_corner_radius_all(4)
+	box.content_margin_left = 12
+	box.content_margin_right = 14
+	box.content_margin_top = 7
+	box.content_margin_bottom = 7
+	box.shadow_size = 6
+	box.shadow_color = Color(0, 0, 0, 0.30)
+	box.shadow_offset = Vector2(0, 3)
+	p.add_theme_stylebox_override("panel", box)
 
-static func style_inner_box(p: PanelContainer, pad: int = 12, dark: bool = false) -> void:
-	var bg := Color(0.19, 0.145, 0.11, 0.95) if dark else CARD_INNER
-	var bd := Color(0.45, 0.35, 0.22, 0.8) if dark else BORDER_SOFT
-	p.add_theme_stylebox_override("panel", make_box(bg, bd, 1, 10, pad, pad))
+# Kartu dalam bersih: putih gading (atau arang gelap) dengan aksen garis kiri Emas Siger.
+static func style_inner_box(p: PanelContainer, pad: int = 12, dark: bool = false, accent: Color = BORDER_GOLD) -> void:
+	var bg := Color(0.185, 0.155, 0.130, 0.96) if dark else CARD_INNER
+	var box := StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_width_left = 4
+	box.border_width_top = 0
+	box.border_width_right = 0
+	box.border_width_bottom = 1
+	box.border_color = accent
+	box.set_corner_radius_all(3)
+	box.content_margin_left = pad + 2
+	box.content_margin_right = pad
+	box.content_margin_top = pad
+	box.content_margin_bottom = pad
+	p.add_theme_stylebox_override("panel", box)
+
+# Bar header gelap Eboni Soga + garis bawah Emas Siger untuk bagian atas modal.
+static func style_header_bar(p: PanelContainer, gold_bar: bool = false) -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = SIGER_GOLD_BAR if gold_bar else BG_MENU
+	box.border_width_left = 4 if gold_bar else 0
+	box.border_width_bottom = 2 if not gold_bar else 0
+	box.border_color = BORDER_GOLD
+	box.set_corner_radius_all(4)
+	box.content_margin_left = 14
+	box.content_margin_right = 14
+	box.content_margin_top = 8
+	box.content_margin_bottom = 8
+	p.add_theme_stylebox_override("panel", box)
 
 static func style_button(b: Button, variant: String = "secondary") -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var normal_bg := ACCENT_SECONDARY
-	var hover_bg := ACCENT_SECONDARY_HOVER
-	var pressed_bg := ACCENT_SECONDARY_PRESSED
-	var border := BORDER_WOOD
 	match variant:
 		"primary":
-			normal_bg = ACCENT_PRIMARY
-			hover_bg = ACCENT_PRIMARY_HOVER
-			pressed_bg = ACCENT_PRIMARY_PRESSED
-			border = BORDER_GOLD
-		"success":
-			normal_bg = ACCENT_SUCCESS
-			hover_bg = ACCENT_SUCCESS_HOVER
-			pressed_bg = ACCENT_SUCCESS_PRESSED
-			border = Color(0.45, 0.78, 0.56, 1.0)
-		"danger":
-			normal_bg = ACCENT_DANGER
-			hover_bg = ACCENT_DANGER_HOVER
-			pressed_bg = ACCENT_DANGER_PRESSED
-			border = Color(0.92, 0.52, 0.48, 1.0)
-		"slot":
-			b.add_theme_stylebox_override("normal", make_box(Color(0.20, 0.15, 0.11, 0.92), BORDER_WOOD, 2, 10, 6, 6))
-			b.add_theme_stylebox_override("hover", make_box(Color(0.28, 0.21, 0.15, 0.96), BORDER_GOLD, 2, 10, 6, 6))
-			b.add_theme_stylebox_override("pressed", make_box(Color(0.35, 0.24, 0.14, 1.0), TEXT_GOLD, 3, 10, 6, 6))
-			b.add_theme_stylebox_override("disabled", make_box(Color(0.22, 0.26, 0.20, 0.9), ACCENT_SUCCESS, 2, 10, 6, 6))
-			b.add_theme_color_override("font_color", TEXT_LIGHT)
+			# Pil Emas Siger tegas dengan teks gelap tajam
+			b.add_theme_stylebox_override("normal", make_box(ACCENT_PRIMARY, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("hover", make_box(ACCENT_PRIMARY_HOVER, TEXT_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("pressed", make_box(ACCENT_PRIMARY_PRESSED, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("disabled", make_box(Color(0.75, 0.72, 0.66, 0.65), BORDER_SOFT, 1, 18, 18, 9))
+			b.add_theme_color_override("font_color", TEXT_DARK)
+			b.add_theme_color_override("font_hover_color", TEXT_DARK)
+			b.add_theme_color_override("font_pressed_color", TEXT_DARK)
+			b.add_theme_color_override("font_disabled_color", TEXT_MUTED)
+		"dark":
+			# Pil Eboni Soga dengan teks Emas Siger (gaya tombol/tab aktif)
+			b.add_theme_stylebox_override("normal", make_box(ACCENT_DARK_BTN, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("hover", make_box(ACCENT_DARK_BTN_HOVER, TEXT_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("pressed", make_box(ACCENT_DARK_BTN_PRESSED, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("disabled", make_box(Color(0.25, 0.22, 0.19, 0.6), BORDER_SOFT, 1, 18, 18, 9))
+			b.add_theme_color_override("font_color", TEXT_GOLD)
+			b.add_theme_color_override("font_hover_color", Color.WHITE)
 			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
-			return
+			b.add_theme_color_override("font_disabled_color", TEXT_LIGHT_MUTED)
+		"success":
+			b.add_theme_stylebox_override("normal", make_box(ACCENT_SUCCESS, Color(0.45, 0.78, 0.56, 1.0), 1, 18, 18, 9))
+			b.add_theme_stylebox_override("hover", make_box(ACCENT_SUCCESS_HOVER, Color(0.60, 0.88, 0.68, 1.0), 1, 18, 18, 9))
+			b.add_theme_stylebox_override("pressed", make_box(ACCENT_SUCCESS_PRESSED, Color(0.45, 0.78, 0.56, 1.0), 1, 18, 18, 9))
+			b.add_theme_color_override("font_color", TEXT_LIGHT)
+			b.add_theme_color_override("font_hover_color", Color.WHITE)
+			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
+		"danger":
+			# Pil Merah Tapis Lampung bertepi Emas Siger
+			b.add_theme_stylebox_override("normal", make_box(ACCENT_DANGER, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("hover", make_box(ACCENT_DANGER_HOVER, TEXT_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("pressed", make_box(ACCENT_DANGER_PRESSED, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("disabled", make_box(Color(0.45, 0.30, 0.30, 0.55), BORDER_SOFT, 1, 18, 18, 9))
+			b.add_theme_color_override("font_color", TEXT_LIGHT)
+			b.add_theme_color_override("font_hover_color", Color.WHITE)
+			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
+		"slot":
+			b.add_theme_stylebox_override("normal", make_box(Color(0.16, 0.135, 0.115, 0.95), Color(0.42, 0.35, 0.25, 0.9), 1, 4, 6, 6))
+			b.add_theme_stylebox_override("hover", make_box(Color(0.22, 0.185, 0.150, 0.98), BORDER_GOLD, 2, 4, 6, 6))
+			b.add_theme_stylebox_override("pressed", make_box(Color(0.26, 0.21, 0.14, 1.0), TEXT_GOLD, 3, 4, 6, 6))
+			b.add_theme_stylebox_override("disabled", make_box(Color(0.18, 0.24, 0.18, 0.92), ACCENT_SUCCESS, 2, 4, 6, 6))
+			b.add_theme_color_override("font_color", TEXT_LIGHT)
+			b.add_theme_color_override("font_hover_color", TEXT_GOLD)
+			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
 		"dropzone":
-			b.add_theme_stylebox_override("normal", make_box(CARD_INNER, BORDER_WOOD, 2, 12, 8, 8))
-			b.add_theme_stylebox_override("hover", make_box(CARD_HOVER, ACCENT_PRIMARY, 2, 12, 8, 8))
-			b.add_theme_stylebox_override("pressed", make_box(CARD_INNER, BORDER_GOLD, 2, 12, 8, 8))
-			b.add_theme_stylebox_override("disabled", make_box(Color(0.84, 0.92, 0.85, 1.0), ACCENT_SUCCESS, 2, 12, 8, 8))
+			var dz_n := make_box(CARD_INNER, BORDER_GOLD, 2, 4, 8, 8)
+			dz_n.border_width_left = 4
+			var dz_h := make_box(CARD_HOVER, ACCENT_PRIMARY_HOVER, 2, 4, 8, 8)
+			dz_h.border_width_left = 4
+			var dz_d := make_box(Color(0.88, 0.95, 0.90, 1.0), ACCENT_SUCCESS, 2, 4, 8, 8)
+			dz_d.border_width_left = 4
+			b.add_theme_stylebox_override("normal", dz_n)
+			b.add_theme_stylebox_override("hover", dz_h)
+			b.add_theme_stylebox_override("pressed", dz_h)
+			b.add_theme_stylebox_override("disabled", dz_d)
 			b.add_theme_color_override("font_color", TEXT_DARK)
 			b.add_theme_color_override("font_hover_color", TEXT_DARK)
 			b.add_theme_color_override("font_disabled_color", ACCENT_SUCCESS)
-			return
-	b.add_theme_stylebox_override("normal", make_box(normal_bg, border, 1, 8, 16, 10))
-	b.add_theme_stylebox_override("hover", make_box(hover_bg, BORDER_GOLD, 1, 8, 16, 10))
-	b.add_theme_stylebox_override("pressed", make_box(pressed_bg, BORDER_GOLD, 1, 8, 16, 10))
-	b.add_theme_stylebox_override("disabled", make_box(Color(0.38, 0.34, 0.30, 0.55), BORDER_SOFT, 1, 8, 16, 10))
-	b.add_theme_color_override("font_color", TEXT_LIGHT)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
+		_:
+			# "secondary": Pil putih-gading bersih; saat di-hover berubah ke highlight Eboni Soga + teks Emas Siger
+			b.add_theme_stylebox_override("normal", make_box(ACCENT_SECONDARY, Color(0.74, 0.69, 0.60, 1.0), 1, 18, 18, 9))
+			b.add_theme_stylebox_override("hover", make_box(BG_MENU, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("pressed", make_box(Color(0.09, 0.075, 0.065, 1.0), TEXT_GOLD, 2, 18, 18, 9))
+			b.add_theme_stylebox_override("disabled", make_box(Color(0.88, 0.86, 0.82, 0.7), BORDER_SOFT, 1, 18, 18, 9))
+			b.add_theme_color_override("font_color", TEXT_DARK)
+			b.add_theme_color_override("font_hover_color", TEXT_GOLD)
+			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
+			b.add_theme_color_override("font_disabled_color", TEXT_MUTED)
 
 static func make_backdrop() -> ColorRect:
 	var r := ColorRect.new()
@@ -194,7 +348,7 @@ static func make_backdrop() -> ColorRect:
 	r.visible = false
 	return r
 
-static func make_title(text: String, size: int = 22, dark_bg: bool = false, allow_wrap: bool = true) -> Label:
+static func make_title(text: String, size: int = 20, dark_bg: bool = false, allow_wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if allow_wrap else TextServer.AUTOWRAP_OFF
@@ -203,7 +357,7 @@ static func make_title(text: String, size: int = 22, dark_bg: bool = false, allo
 	l.add_theme_color_override("font_color", TEXT_GOLD if dark_bg else TEXT_DARK)
 	return l
 
-static func make_body(text: String, size: int = 15, muted: bool = false, dark_bg: bool = false, allow_wrap: bool = true) -> Label:
+static func make_body(text: String, size: int = 14, muted: bool = false, dark_bg: bool = false, allow_wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if allow_wrap else TextServer.AUTOWRAP_OFF
@@ -218,7 +372,7 @@ static func make_body(text: String, size: int = 15, muted: bool = false, dark_bg
 static func make_divider(dark_bg: bool = false) -> HSeparator:
 	var s := HSeparator.new()
 	var line := StyleBoxLine.new()
-	line.color = Color(0.78, 0.60, 0.30, 0.35) if dark_bg else Color(0.45, 0.32, 0.20, 0.28)
+	line.color = Color(0.835, 0.643, 0.216, 0.28) if dark_bg else Color(0.55, 0.49, 0.40, 0.28)
 	line.thickness = 1
 	s.add_theme_stylebox_override("separator", line)
 	return s

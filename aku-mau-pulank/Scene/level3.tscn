@@ -211,7 +211,7 @@ tile_set = SubResource("TileSet_xrivr")
 [node name="Player" parent="Y-Sort" unique_id=1086605078 instance=ExtResource("1_mhtsl")]
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
-zoom = Vector2(3, 3)
+zoom = Vector2(5, 5)
 
 [node name="PintuKeluar" parent="." unique_id=1900578712 instance=ExtResource("107_pk2")]
 position = Vector2(120, -108)

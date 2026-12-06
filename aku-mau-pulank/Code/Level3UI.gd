@@ -15,6 +15,7 @@ const AKSI_CATATAN := "catatan"
 var total_karya := 0   # diisi manager, untuk penghitung "label dibaca"
 
 var _backdrop: ColorRect
+var _center_host: CenterContainer
 var _aktif: Control
 var _panel_label: PanelContainer
 var _teks_label: RichTextLabel
@@ -45,6 +46,10 @@ func _ready() -> void:
 	_daftarkan_aksi()
 	_backdrop = UITheme.make_backdrop()
 	add_child(_backdrop)
+	_center_host = CenterContainer.new()
+	_center_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_center_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_center_host)
 	_bangun_label()
 	_bangun_kode()
 	_bangun_catatan()
@@ -69,12 +74,9 @@ func _gaya_kartu_putih(kartu: PanelContainer) -> void:
 
 func _panel_putih() -> PanelContainer:
 	var p := PanelContainer.new()
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	p.grow_vertical = Control.GROW_DIRECTION_BOTH
 	p.visible = false
-	UITheme.style_parchment_panel(p, 24, 20)
-	add_child(p)
+	UITheme.style_parchment_panel(p, 22, 16)
+	_center_host.add_child(p)
 	return p
 
 func _teks_hitam() -> RichTextLabel:
@@ -141,8 +143,10 @@ func _bangun_kode() -> void:
 	kolom.add_theme_constant_override("separation", 12)
 	_panel_kode.add_child(kolom)
 
-	kolom.add_child(UITheme.make_title("Panel Kode Pintu", 22, false))
-	kolom.add_child(UITheme.make_divider(false))
+	var kode_head_bar := PanelContainer.new()
+	UITheme.style_header_bar(kode_head_bar)
+	kolom.add_child(kode_head_bar)
+	kode_head_bar.add_child(UITheme.make_title("Panel Kode Pintu", 18, true, false))
 	_isi_kode = _label_hitam("")
 	kolom.add_child(_isi_kode)
 	_edit_kode = LineEdit.new()
@@ -179,16 +183,17 @@ func _bangun_catatan() -> void:
 	kolom.add_theme_constant_override("separation", 12)
 	_panel_catatan.add_child(kolom)
 
+	var header_bar := PanelContainer.new()
+	UITheme.style_header_bar(header_bar)
+	kolom.add_child(header_bar)
 	var header := HBoxContainer.new()
-	kolom.add_child(header)
-	var judul := UITheme.make_title("Catatan Petunjuk", 22, false)
+	header_bar.add_child(header)
+	var judul := UITheme.make_title("Catatan Petunjuk", 18, true, false)
 	judul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(judul)
-	var hint := UITheme.make_body("N / Esc untuk menutup", 13, true, false)
-	hint.autowrap_mode = TextServer.AUTOWRAP_OFF   # tanpa ini label menyempit jadi satu huruf per baris di dalam HBox
+	var hint := UITheme.make_body("N / Esc untuk menutup", 12, true, true, false)
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(hint)
-	kolom.add_child(UITheme.make_divider(false))
 
 	var kartu := PanelContainer.new()
 	_gaya_kartu_putih(kartu)
@@ -210,16 +215,17 @@ func _bangun_clue() -> void:
 	kolom.add_theme_constant_override("separation", 12)
 	_panel_clue.add_child(kolom)
 
+	var header_bar := PanelContainer.new()
+	UITheme.style_header_bar(header_bar)
+	kolom.add_child(header_bar)
 	var header := HBoxContainer.new()
-	kolom.add_child(header)
-	_judul_clue = UITheme.make_title("Kertas Clue", 22, false)
+	header_bar.add_child(header)
+	_judul_clue = UITheme.make_title("Kertas Clue", 18, true, false)
 	_judul_clue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_judul_clue)
-	var hint := UITheme.make_body("Esc untuk menutup", 13, true, false)
-	hint.autowrap_mode = TextServer.AUTOWRAP_OFF   # tanpa ini label menyempit jadi satu huruf per baris di dalam HBox
+	var hint := UITheme.make_body("Esc untuk menutup", 12, true, true, false)
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(hint)
-	kolom.add_child(UITheme.make_divider(false))
 
 	var kartu := PanelContainer.new()
 	_gaya_kartu_putih(kartu)
@@ -246,14 +252,19 @@ func _bangun_clue() -> void:
 # Penghitung progres di kanan atas, tepat di bawah timer hard mode milik GameManager (y=16), selalu terlihat.
 # Sengaja bukan di kiri atas agar tidak bertabrakan dengan pil level GameManager.
 func _bangun_hud() -> void:
+	var hud_margin := MarginContainer.new()
+	hud_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_margin.add_theme_constant_override("margin_top", 64)
+	hud_margin.add_theme_constant_override("margin_right", 16)
+	hud_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hud_margin)
+
 	_hud_pill = PanelContainer.new()
 	UITheme.style_hud_pill(_hud_pill)
-	_hud_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_hud_pill.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_hud_pill.offset_right = -16
-	_hud_pill.offset_top = 64
+	_hud_pill.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_hud_pill.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_hud_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_hud_pill)
+	hud_margin.add_child(_hud_pill)
 	_hud = UITheme.make_body("", 14, false, true)
 	_hud.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_hud_pill.add_child(_hud)

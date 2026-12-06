@@ -50,13 +50,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # tetap jalan saat game di-pause
 
 	# --- Hotbar bawah (khusus gameplay Level 1) ---
+	var hotbar_margin := MarginContainer.new()
+	hotbar_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hotbar_margin.add_theme_constant_override("margin_bottom", 14)
+	hotbar_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hotbar_margin)
+
 	_hotbar_panel = PanelContainer.new()
 	UITheme.style_hud_pill(_hotbar_panel)
-	_hotbar_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hotbar_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hotbar_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hotbar_panel.offset_bottom = -14
-	add_child(_hotbar_panel)
+	_hotbar_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_hotbar_panel.size_flags_vertical = Control.SIZE_SHRINK_END
+	hotbar_margin.add_child(_hotbar_panel)
 
 	var hotbar_col := VBoxContainer.new()
 	hotbar_col.add_theme_constant_override("separation", 4)
@@ -80,29 +84,33 @@ func _ready() -> void:
 	_backdrop = UITheme.make_backdrop()
 	add_child(_backdrop)
 
-	# --- Panel Ransel & Submit Meja (proporsional untuk resolusi viewport 1152x648) ---
+	# --- Panel Ransel & Submit Meja (dibungkus CenterContainer agar selalu tepat di tengah saat ukuran berubah) ---
+	var modal_center := CenterContainer.new()
+	modal_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(modal_center)
+
 	panel = PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.visible = false
 	UITheme.style_parchment_panel(panel, 20, 14)
-	add_child(panel)
+	modal_center.add_child(panel)
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
 	root.custom_minimum_size.x = 680
 	panel.add_child(root)
 
+	var header_bar := PanelContainer.new()
+	UITheme.style_header_bar(header_bar)
+	root.add_child(header_bar)
 	var header := HBoxContainer.new()
-	root.add_child(header)
-	_title_label = UITheme.make_title("Ransel", 20, false, false)
+	header_bar.add_child(header)
+	_title_label = UITheme.make_title("Ransel", 18, true, false)
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
-	var shortcut_lbl := UITheme.make_body("I / Esc untuk menutup", 12, true, false, false)
+	var shortcut_lbl := UITheme.make_body("I / Esc untuk menutup", 12, true, true, false)
 	shortcut_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(shortcut_lbl)
-	root.add_child(UITheme.make_divider(false))
 
 	# --- Bagian Meja Submit (2 slot batik di kanan petunjuk agar tinggi panel ringkas) ---
 	table_box = VBoxContainer.new()
@@ -274,7 +282,6 @@ func open_backpack(t = null) -> void:
 		_ensure_drop_zones(t.slot_count())
 	_backdrop.visible = true
 	panel.visible = true
-	panel.reset_size()
 	get_tree().paused = true
 	_refresh()
 

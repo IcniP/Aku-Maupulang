@@ -29,6 +29,7 @@ class Hasil extends RefCounted:
 var hasil: Hasil
 var ui: SejarahUI
 var pintu: Node2D
+var cek_jawaban: SejarahCekJawaban
 var daftar_karya: Array[SejarahKarya] = []
 var daftar_kertas: Array[SejarahKertasDeskripsi] = []
 
@@ -57,6 +58,8 @@ func _ready() -> void:
 	_bangun_ui(pool.size())
 	_siapkan_pintu()
 	_bangun_karya_dan_kertas(pool)
+	ui.daftar_karya = daftar_karya
+	_siapkan_cek_jawaban()
 
 # Baca posisi lukisan & kertas deskripsi yang ditempatkan di scene editor (di PratinjauEditor
 # maupun langsung di bawah Level4/Y-Sort) agar posisi saat runtime selalu mengikuti penataan di scene.
@@ -141,6 +144,14 @@ func _siapkan_pintu() -> void:
 	if pintu == null:
 		pintu = PintuKeluar.buat_pintu_terkunci(posisi_pintu, "PINTU KELUAR")
 		_ysort.add_child(pintu)
+
+func _siapkan_cek_jawaban() -> void:
+	cek_jawaban = find_child("CekJawaban", true, false) as SejarahCekJawaban
+	if cek_jawaban != null:
+		cek_jawaban.pasang(ui)
+	else:
+		cek_jawaban = SejarahCekJawaban.buat(posisi_pintu + Vector2(36, 12), ui)
+		_ysort.add_child(cek_jawaban)
 
 func _bangun_karya_dan_kertas(pool: Array[SejarahKaryaData]) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -237,6 +248,7 @@ func _on_level_selesai() -> void:
 	if _keluar_aktif:
 		return
 	_keluar_aktif = true
+	GameManager.play_door_unlock_sfx()
 	if pintu != null:
 		var col := pintu.get_node_or_null("Pintu/CollisionShape2D") as CollisionShape2D
 		if col != null:
@@ -258,15 +270,9 @@ func _on_masuk_pintu(body: Node2D) -> void:
 func pindah_level() -> void:
 	if _sedang_pindah:
 		return
+	_sedang_pindah = true
 	if next_scene != null:
-		_sedang_pindah = true
 		get_tree().change_scene_to_packed.call_deferred(next_scene)
 		return
-	if GameManager.is_run_active:
-		_sedang_pindah = true
-		GameManager.complete_game()
-		return
-	if not _jeda_toast:
-		_jeda_toast = true
-		InventoryUI.show_message("Level berikutnya belum tersedia")
-		get_tree().create_timer(2.5).timeout.connect(func() -> void: _jeda_toast = false)
+	# Level 4 adalah ruangan terakhir: masuk ke pintu keluar selalu memicu kemenangan
+	GameManager.complete_game()

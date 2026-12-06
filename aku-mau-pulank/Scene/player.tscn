@@ -214,7 +214,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"IdleDown",
-"speed": 5.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -231,7 +231,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"IdleLeft",
-"speed": 5.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -248,7 +248,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"IdleRight",
-"speed": 5.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -265,7 +265,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"IdleUp",
-"speed": 5.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -294,7 +294,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"WalkDown",
-"speed": 5.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -323,7 +323,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"WalkLeft",
-"speed": 5.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -352,7 +352,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"WalkRight",
-"speed": 5.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -381,7 +381,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"WalkUp",
-"speed": 5.0
+"speed": 11.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_xa75v"]
@@ -396,6 +396,7 @@ animated_sprite = NodePath("AnimatedSprite2D")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=147359688]
 sprite_frames = SubResource("SpriteFrames_y8w33")
 animation = &"WalkUp"
+frame_progress = 0.81629616
 
 [node name="interacting" parent="." unique_id=746502744 instance=ExtResource("3_xa75v")]
 position = Vector2(0, -6)

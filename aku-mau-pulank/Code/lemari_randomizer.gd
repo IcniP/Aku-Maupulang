@@ -77,6 +77,7 @@ func _on_puzzle_solved() -> void:
 	if _keluar_aktif:
 		return
 	_keluar_aktif = true
+	GameManager.play_door_unlock_sfx()
 	if pintu != null:
 		var col := pintu.get_node_or_null("Pintu/CollisionShape2D") as CollisionShape2D
 		if col != null:

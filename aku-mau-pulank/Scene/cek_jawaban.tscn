@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cw5ygqdiflt5p"]
+
+[ext_resource type="Script" uid="uid://djegc8mw8xd2x" path="res://Code/SejarahCekJawaban.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c6ewi40s6tmhm" path="res://Assets/Map/Modern tiles_Free/Interiors_free/16x16/Interiors_free_16x16.png" id="2_a0ibe"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cek"]
+atlas = ExtResource("2_a0ibe")
+region = Rect2(144, 432, 16, 16)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jangkauan"]
+radius = 26.0
+
+[node name="CekJawaban" type="Area2D" unique_id=360737392]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Gambar" type="Sprite2D" parent="." unique_id=1704682220]
+position = Vector2(0, -4)
+texture = SubResource("AtlasTexture_cek")
+
+[node name="Badan" type="StaticBody2D" parent="." unique_id=2020324534]
+
+[node name="Jangkauan" type="CollisionShape2D" parent="." unique_id=2074919991]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_jangkauan")

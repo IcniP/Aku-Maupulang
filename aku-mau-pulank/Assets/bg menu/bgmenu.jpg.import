@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u42x8e6c0hnc"
-path="res://.godot/imported/batik_cirebon_singa_barong.png-c6b4dafe02a328968eb6555b2dcce982.ctex"
+uid="uid://cd1y8d1p2bxsp"
+path="res://.godot/imported/bgmenu.jpg-97aeefc3861f6721a4aa0363a883a308.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Items/batik_cirebon_singa_barong.png"
-dest_files=["res://.godot/imported/batik_cirebon_singa_barong.png-c6b4dafe02a328968eb6555b2dcce982.ctex"]
+source_file="res://Assets/bg menu/bgmenu.jpg"
+dest_files=["res://.godot/imported/bgmenu.jpg-97aeefc3861f6721a4aa0363a883a308.ctex"]
 
 [params]
 

@@ -242,7 +242,7 @@ tile_set = SubResource("TileSet_xrivr")
 position = Vector2(-17, 25)
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
-zoom = Vector2(3, 3)
+zoom = Vector2(5, 5)
 
 [node name="Lemari" parent="Y-Sort" unique_id=1408417720 instance=ExtResource("6_thj8p")]
 position = Vector2(-81, -5)

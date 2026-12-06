@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" uid="uid://dfgdp738qmigp" path="res://Code/ItemData.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Assets/Items/batik_cirebon_singa_barong.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Items/batik singa barong.jpg" id="2"]
 
 [resource]
 script = ExtResource("1")

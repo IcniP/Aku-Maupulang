@@ -1,38 +1,44 @@
 class_name SettingsPanel
 extends PanelContainer
 # Panel pengaturan bersama (dipakai di Main Menu dan Pause Menu):
-# ukuran layar, mode layar penuh, dan volume audio.
+# ukuran layar, mode layar penuh, serta volume SFX & Musik (BGM) terpisah.
 
 signal closed
 
 var resolution_option: OptionButton
 var fullscreen_check: CheckButton
-var volume_slider: HSlider
-var volume_value_label: Label
+var sfx_slider: HSlider
+var sfx_value_label: Label
+var music_slider: HSlider
+var music_value_label: Label
 var back_button: Button
 
 func _ready() -> void:
-	UITheme.style_dark_panel(self, 28, 24)
-	custom_minimum_size = Vector2(460, 0)
+	UITheme.style_parchment_panel(self, 22, 18)
+	custom_minimum_size = Vector2(480, 0)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 12)
 	add_child(root)
 
-	var title := UITheme.make_title("Pengaturan", 24, true)
+	var header_bar := PanelContainer.new()
+	UITheme.style_header_bar(header_bar)
+	root.add_child(header_bar)
+
+	var title := UITheme.make_title("Pengaturan", 20, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(title)
+	header_bar.add_child(title)
 
-	var sub := UITheme.make_body("Atur ukuran tampilan layar dan volume suara permainan.", 13, true, true)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(sub)
-	root.add_child(UITheme.make_divider(true))
+	# Kartu tampilan layar
+	var disp_card := PanelContainer.new()
+	UITheme.style_inner_box(disp_card, 12, false)
+	root.add_child(disp_card)
 
-	# Ukuran layar
-	var res_box := VBoxContainer.new()
-	res_box.add_theme_constant_override("separation", 6)
-	root.add_child(res_box)
-	res_box.add_child(UITheme.make_body("Ukuran Layar (Windowed)", 15, false, true))
+	var disp_col := VBoxContainer.new()
+	disp_col.add_theme_constant_override("separation", 10)
+	disp_card.add_child(disp_col)
+
+	disp_col.add_child(UITheme.make_title("Ukuran Layar (Windowed)", 14, false, false))
 	resolution_option = OptionButton.new()
 	resolution_option.focus_mode = Control.FOCUS_NONE
 	resolution_option.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -45,13 +51,12 @@ func _ready() -> void:
 			label += "  (Full HD)"
 		resolution_option.add_item(label, i)
 	resolution_option.item_selected.connect(_on_resolution_selected)
-	res_box.add_child(resolution_option)
+	disp_col.add_child(resolution_option)
 
-	# Fullscreen
 	var fs_row := HBoxContainer.new()
 	fs_row.add_theme_constant_override("separation", 12)
-	root.add_child(fs_row)
-	var fs_label := UITheme.make_body("Mode Layar Penuh (Fullscreen)", 15, false, true, false)
+	disp_col.add_child(fs_row)
+	var fs_label := UITheme.make_body("Mode Layar Penuh (Fullscreen)", 14, false, false, false)
 	fs_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fs_row.add_child(fs_label)
 	fullscreen_check = CheckButton.new()
@@ -59,32 +64,56 @@ func _ready() -> void:
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	fs_row.add_child(fullscreen_check)
 
-	root.add_child(UITheme.make_divider(true))
+	# Kartu volume audio (SFX & Musik terpisah)
+	var vol_card := PanelContainer.new()
+	UITheme.style_inner_box(vol_card, 12, false)
+	root.add_child(vol_card)
 
-	# Volume slider
 	var vol_box := VBoxContainer.new()
-	vol_box.add_theme_constant_override("separation", 6)
-	root.add_child(vol_box)
-	var vol_header := HBoxContainer.new()
-	vol_box.add_child(vol_header)
-	var vol_lbl := UITheme.make_body("Volume Audio", 15, false, true, false)
-	vol_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vol_header.add_child(vol_lbl)
-	volume_value_label = UITheme.make_title("80%", 15, true, false)
-	vol_header.add_child(volume_value_label)
+	vol_box.add_theme_constant_override("separation", 8)
+	vol_card.add_child(vol_box)
 
-	volume_slider = HSlider.new()
-	volume_slider.min_value = 0.0
-	volume_slider.max_value = 100.0
-	volume_slider.step = 1.0
-	volume_slider.focus_mode = Control.FOCUS_NONE
-	volume_slider.value_changed.connect(_on_volume_changed)
-	vol_box.add_child(volume_slider)
+	# 1) Volume SFX
+	var sfx_header := HBoxContainer.new()
+	vol_box.add_child(sfx_header)
+	var sfx_lbl := UITheme.make_title("Volume SFX (Langkah, Pintu, Menang/Kalah)", 13, false, false)
+	sfx_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sfx_header.add_child(sfx_lbl)
+	sfx_value_label = UITheme.make_title("80%", 13, false, false)
+	sfx_value_label.add_theme_color_override("font_color", UITheme.ACCENT_PRIMARY)
+	sfx_header.add_child(sfx_value_label)
 
-	root.add_child(UITheme.make_divider(true))
+	sfx_slider = HSlider.new()
+	sfx_slider.min_value = 0.0
+	sfx_slider.max_value = 100.0
+	sfx_slider.step = 1.0
+	sfx_slider.focus_mode = Control.FOCUS_NONE
+	sfx_slider.value_changed.connect(_on_sfx_changed)
+	vol_box.add_child(sfx_slider)
+
+	vol_box.add_child(UITheme.make_divider(false))
+
+	# 2) Volume Musik (BGM)
+	var music_header := HBoxContainer.new()
+	vol_box.add_child(music_header)
+	var music_lbl := UITheme.make_title("Volume Musik (Background Music)", 13, false, false)
+	music_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	music_header.add_child(music_lbl)
+	music_value_label = UITheme.make_title("65%", 13, false, false)
+	music_value_label.add_theme_color_override("font_color", UITheme.ACCENT_PRIMARY)
+	music_header.add_child(music_value_label)
+
+	music_slider = HSlider.new()
+	music_slider.min_value = 0.0
+	music_slider.max_value = 100.0
+	music_slider.step = 1.0
+	music_slider.focus_mode = Control.FOCUS_NONE
+	music_slider.value_changed.connect(_on_music_changed)
+	vol_box.add_child(music_slider)
 
 	back_button = Button.new()
-	back_button.text = "Kembali"
+	back_button.text = "Simpan & Kembali"
+	back_button.custom_minimum_size.y = 40
 	UITheme.style_button(back_button, "primary")
 	back_button.pressed.connect(func() -> void: closed.emit())
 	root.add_child(back_button)
@@ -95,9 +124,12 @@ func sync_from_manager() -> void:
 	resolution_option.select(clampi(GameManager.resolution_index, 0, GameManager.RESOLUTIONS.size() - 1))
 	fullscreen_check.set_pressed_no_signal(GameManager.fullscreen)
 	resolution_option.disabled = GameManager.fullscreen
-	var pct := roundi(GameManager.master_volume * 100.0)
-	volume_slider.set_value_no_signal(pct)
-	volume_value_label.text = "%d%%" % pct
+	var sfx_pct := roundi(GameManager.sfx_volume * 100.0)
+	sfx_slider.set_value_no_signal(sfx_pct)
+	sfx_value_label.text = "%d%%" % sfx_pct
+	var music_pct := roundi(GameManager.music_volume * 100.0)
+	music_slider.set_value_no_signal(music_pct)
+	music_value_label.text = "%d%%" % music_pct
 
 func _on_resolution_selected(idx: int) -> void:
 	GameManager.set_resolution(idx)
@@ -107,6 +139,10 @@ func _on_fullscreen_toggled(enabled: bool) -> void:
 	GameManager.set_fullscreen(enabled)
 	sync_from_manager()
 
-func _on_volume_changed(val: float) -> void:
-	GameManager.set_volume(val / 100.0)
-	volume_value_label.text = "%d%%" % roundi(val)
+func _on_sfx_changed(val: float) -> void:
+	GameManager.set_sfx_volume(val / 100.0)
+	sfx_value_label.text = "%d%%" % roundi(val)
+
+func _on_music_changed(val: float) -> void:
+	GameManager.set_music_volume(val / 100.0)
+	music_value_label.text = "%d%%" % roundi(val)

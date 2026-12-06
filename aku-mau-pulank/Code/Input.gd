@@ -14,6 +14,7 @@ var _footstep_timer: float = 0.0
 func _ready() -> void:
 	_footstep_player = AudioStreamPlayer.new()
 	_footstep_player.name = "FootstepAudio"
+	_footstep_player.bus = GameManager.BUS_SFX
 	_footstep_player.stream = footstep_sound
 	_footstep_player.volume_db = footstep_volume_db
 	add_child(_footstep_player)

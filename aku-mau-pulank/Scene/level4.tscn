@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dcqhgu1ygqimr" path="res://Scene/karya_lukisan_sejarah.tscn" id="102_luk"]
 [ext_resource type="PackedScene" uid="uid://dxs2ererolf6p" path="res://Scene/kertas_deskripsi.tscn" id="103_desk"]
 [ext_resource type="PackedScene" uid="uid://dkrp0qosijqvp" path="res://Scene/pintu_keluar.tscn" id="106_pintu"]
+[ext_resource type="PackedScene" uid="uid://cw5ygqdiflt5p" path="res://Scene/cek_jawaban.tscn" id="107_cek"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jv7b"]
 texture = ExtResource("1_w51g1")
@@ -205,10 +206,13 @@ tile_set = SubResource("TileSet_xrivr")
 position = Vector2(120, -60)
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=2068659889]
-zoom = Vector2(3, 3)
+zoom = Vector2(5, 5)
 
 [node name="PintuKeluar" parent="." unique_id=1038192392 instance=ExtResource("106_pintu")]
 position = Vector2(121, -108)
+
+[node name="CekJawaban" parent="." unique_id=1894510221 instance=ExtResource("107_cek")]
+position = Vector2(141, -98)
 
 [node name="PratinjauEditor" type="Node2D" parent="." unique_id=448476774]
 

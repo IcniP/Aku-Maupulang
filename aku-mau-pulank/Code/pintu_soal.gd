@@ -5,10 +5,32 @@ signal entered_open_door
 
 var puzzle: AksaraPuzzle
 var is_open := false
+var saved_answers: PackedStringArray = PackedStringArray()
+var saved_single_answer: String = ""
+var _tulisan: Label
 
 func _ready() -> void:
 	add_to_group("pintu_soal")
+	collision_layer = 2
+	collision_mask = 1
 	interact_name = "Periksa pintu"
+	var parent_door := get_parent()
+	if parent_door != null:
+		_tulisan = parent_door.get_node_or_null("Label") as Label
+		if _tulisan == null:
+			_tulisan = parent_door.get_node_or_null("Tulisan") as Label
+	if _tulisan != null:
+		_tulisan.visible = false
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+func _on_body_entered(body: Node2D) -> void:
+	if body is Player and _tulisan != null:
+		_tulisan.visible = true
+
+func _on_body_exited(body: Node2D) -> void:
+	if body is Player and _tulisan != null:
+		_tulisan.visible = false
 
 func interact() -> void:
 	if is_open:
@@ -37,6 +59,7 @@ func try_answers(user_answers: PackedStringArray) -> bool:
 			lbl = parent_door.get_node_or_null("Tulisan") as Label
 		if lbl != null:
 			lbl.text = "LANJUT -> Level 3 (E)"
+	GameManager.play_door_unlock_sfx()
 	InventoryUI.show_message("Pintu terbuka!")
 	opened.emit()
 	return true

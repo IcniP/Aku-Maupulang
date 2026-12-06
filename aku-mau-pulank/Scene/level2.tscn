@@ -642,7 +642,7 @@ tile_set = SubResource("TileSet_walls")
 position = Vector2(0, 12)
 
 [node name="Camera2D" type="Camera2D" parent="Y-Sort/Player" unique_id=1190194890]
-zoom = Vector2(3, 3)
+zoom = Vector2(5, 5)
 
 [node name="PapanCerita1" parent="Y-Sort" unique_id=1170839706 instance=ExtResource("5_papan")]
 position = Vector2(-40, -63)

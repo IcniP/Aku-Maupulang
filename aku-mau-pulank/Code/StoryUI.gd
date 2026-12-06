@@ -29,28 +29,32 @@ func _ready() -> void:
 	_backdrop = UITheme.make_backdrop()
 	add_child(_backdrop)
 
+	var modal_center := CenterContainer.new()
+	modal_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(modal_center)
+
 	panel = PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.visible = false
-	UITheme.style_parchment_panel(panel, 26, 22)
-	add_child(panel)
+	UITheme.style_parchment_panel(panel, 24, 18)
+	modal_center.add_child(panel)
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 12)
 	root.custom_minimum_size.x = 640
 	panel.add_child(root)
 
+	var header_bar := PanelContainer.new()
+	UITheme.style_header_bar(header_bar)
+	root.add_child(header_bar)
 	var header := HBoxContainer.new()
-	root.add_child(header)
-	title_label = UITheme.make_title("", 22, false, false)
+	header_bar.add_child(header)
+	title_label = UITheme.make_title("", 18, true, false)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_label)
-	var esc_hint := UITheme.make_body("Esc untuk menutup", 13, true, false, false)
+	var esc_hint := UITheme.make_body("Esc untuk menutup", 12, true, true, false)
 	esc_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(esc_hint)
-	root.add_child(UITheme.make_divider(false))
 
 	# --- Kartu gambar papan cerita (mode gambar) ---
 	board_image_card = PanelContainer.new()
@@ -104,6 +108,7 @@ func _ready() -> void:
 	answer_edit.placeholder_text = "Ketik jawabanmu..."
 	answer_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	answer_edit.custom_minimum_size.y = 42
+	answer_edit.text_changed.connect(func(_t: String) -> void: _save_draft())
 	answer_edit.text_submitted.connect(func(_t): _submit())
 	door_box.add_child(answer_edit)
 	var send := Button.new()
@@ -181,29 +186,37 @@ func open_door(puzzle: AksaraPuzzle, d) -> void:
 	if puzzle.is_image_mode():
 		aksara_card.visible = false
 		door_box.visible = false
-		_build_image_questions(puzzle)
+		_build_image_questions(puzzle, d)
 		image_questions_box.visible = true
-		status_label.text = "Lengkapi semua jawaban sesuai papan cerita, lalu tekan Jawab."
+		status_label.text = "Lengkapi semua jawaban sesuai papan cerita, lalu tekan Jawab. (Ketikan tersimpan otomatis saat ditutup)"
 		status_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 		_show()
 		if not image_answer_edits.is_empty():
-			image_answer_edits[0].grab_focus()
+			var focus_idx := 0
+			for i in image_answer_edits.size():
+				if image_answer_edits[i].text.strip_edges().is_empty():
+					focus_idx = i
+					break
+			image_answer_edits[focus_idx].grab_focus()
+			image_answer_edits[focus_idx].caret_column = image_answer_edits[focus_idx].text.length()
 	else:
 		image_questions_box.visible = false
 		aksara_card.visible = true
 		_set_aksara(" ".join(puzzle.question_words), puzzle.get_font())
 		door_box.visible = true
-		answer_edit.clear()
+		answer_edit.text = String(d.saved_single_answer) if (d != null and "saved_single_answer" in d) else ""
 		status_label.text = "Cocokkan tiap kata dengan papan cerita, artikan soalnya, lalu jawab."
 		status_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 		_show()
 		answer_edit.grab_focus()
+		answer_edit.caret_column = answer_edit.text.length()
 
-func _build_image_questions(puzzle: AksaraPuzzle) -> void:
+func _build_image_questions(puzzle: AksaraPuzzle, d = null) -> void:
 	for c in image_questions_box.get_children():
 		c.queue_free()
 	image_answer_edits.clear()
 
+	var saved: PackedStringArray = d.saved_answers if (d != null and "saved_answers" in d) else PackedStringArray()
 	var total := puzzle.question_images.size()
 	for i in total:
 		var card := PanelContainer.new()
@@ -232,6 +245,9 @@ func _build_image_questions(puzzle: AksaraPuzzle) -> void:
 		var edit := LineEdit.new()
 		edit.placeholder_text = "Ketik jawaban soal %d..." % (i + 1)
 		edit.custom_minimum_size.y = 40
+		if i < saved.size():
+			edit.text = saved[i]
+		edit.text_changed.connect(func(_t: String) -> void: _save_draft())
 		var next_idx := i + 1
 		edit.text_submitted.connect(func(_t: String) -> void:
 			if next_idx < image_answer_edits.size():
@@ -249,6 +265,19 @@ func _build_image_questions(puzzle: AksaraPuzzle) -> void:
 	submit_btn.pressed.connect(_submit)
 	image_questions_box.add_child(submit_btn)
 
+func _save_draft() -> void:
+	if door == null or _active_puzzle == null:
+		return
+	if _active_puzzle.is_image_mode():
+		if "saved_answers" in door:
+			var vals := PackedStringArray()
+			for e in image_answer_edits:
+				vals.append(e.text)
+			door.saved_answers = vals
+	else:
+		if "saved_single_answer" in door:
+			door.saved_single_answer = answer_edit.text
+
 func _show() -> void:
 	GameManager.hide_intro_banner()
 	_backdrop.visible = true
@@ -258,6 +287,7 @@ func _show() -> void:
 func close() -> void:
 	if not panel.visible:
 		return
+	_save_draft()
 	_backdrop.visible = false
 	panel.visible = false
 	door = null
