@@ -48,7 +48,42 @@ const TEXT_GOLD := Color(0.915, 0.760, 0.360, 1.0)      # Emas Siger terang di a
 const TEXT_WARN := Color(0.950, 0.690, 0.240, 1.0)
 const TEXT_DANGER := Color(0.940, 0.350, 0.310, 1.0)
 
+const FONT_PATH := "res://Assets/Font/Minecraft.ttf"
+
 static var _cached_theme: Theme
+static var _cached_font: Font
+static var _cached_bold_font: Font
+static var _cached_italic_font: Font
+
+static func _make_font_variation(embolden: float = 0.0, skew_x: float = 0.0) -> Font:
+	if not ResourceLoader.exists(FONT_PATH):
+		return null
+	var base := load(FONT_PATH) as Font
+	if base == null:
+		return null
+	var fv := FontVariation.new()
+	fv.base_font = base
+	fv.variation_embolden = embolden
+	if skew_x != 0.0:
+		fv.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(skew_x, 1.0), Vector2.ZERO)
+	if ThemeDB.fallback_font != null:
+		fv.fallbacks = [ThemeDB.fallback_font]
+	return fv
+
+static func get_font() -> Font:
+	if _cached_font == null:
+		_cached_font = _make_font_variation(0.0, 0.0)
+	return _cached_font
+
+static func get_bold_font() -> Font:
+	if _cached_bold_font == null:
+		_cached_bold_font = _make_font_variation(0.45, 0.0)
+	return _cached_bold_font
+
+static func get_italic_font() -> Font:
+	if _cached_italic_font == null:
+		_cached_italic_font = _make_font_variation(0.0, 0.2)
+	return _cached_italic_font
 
 static func make_box(
 	bg: Color,
@@ -113,6 +148,13 @@ static func get_theme() -> Theme:
 	if _cached_theme != null:
 		return _cached_theme
 	var t := Theme.new()
+	var font := get_font()
+	if font != null:
+		t.default_font = font
+		t.set_font("normal_font", "RichTextLabel", font)
+		t.set_font("bold_font", "RichTextLabel", get_bold_font())
+		t.set_font("italics_font", "RichTextLabel", get_italic_font())
+		t.set_font("bold_italics_font", "RichTextLabel", get_bold_font())
 	t.default_font_size = 14
 
 	# Default Button (pil gading bersih)

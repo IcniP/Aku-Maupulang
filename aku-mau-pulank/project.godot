@@ -27,6 +27,10 @@ GameManager="*res://Code/GameManager.gd"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://Assets/Font/Minecraft.ttf"
+
 [input]
 
 interact={

@@ -1109,6 +1109,7 @@ func _build_overlays() -> void:
 func _build_prologue() -> void:
 	_prologue_root = ColorRect.new()
 	_prologue_root.name = "PrologueOverlay"
+	_prologue_root.theme = UITheme.get_theme()
 	_prologue_root.color = Color(0.02, 0.018, 0.015, 1.0)
 	_prologue_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_prologue_root.mouse_filter = Control.MOUSE_FILTER_STOP
