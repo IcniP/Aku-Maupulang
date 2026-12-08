@@ -64,6 +64,30 @@ func _daftarkan_aksi() -> void:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_N
 		InputMap.action_add_event(AKSI_CATATAN, ev)
+	var has_joy := false
+	for ev in InputMap.action_get_events(AKSI_CATATAN):
+		if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_X:
+			has_joy = true
+			break
+	if not has_joy:
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = JOY_BUTTON_X
+		InputMap.action_add_event(AKSI_CATATAN, jb)
+
+func _process(delta: float) -> void:
+	if _aktif == null:
+		return
+	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	if absf(ry) > 0.25:
+		var scroll_lbl: RichTextLabel = null
+		if _aktif == _panel_catatan:
+			scroll_lbl = _teks_catatan
+		elif _aktif == _panel_clue:
+			scroll_lbl = _teks_clue
+		if scroll_lbl != null:
+			var sb := scroll_lbl.get_v_scroll_bar()
+			if sb != null:
+				sb.value += ry * 420.0 * delta
 
 # ---------------------------------------------------------------- pembangun panel
 
@@ -158,6 +182,34 @@ func _bangun_kode() -> void:
 	_edit_kode.text_changed.connect(_saring_angka)
 	_edit_kode.text_submitted.connect(func(_t: String) -> void: _kirim_kode())
 	kolom.add_child(_edit_kode)
+
+	# Keypad angka ramah controller (D-Pad + A) & mouse
+	var kp_grid := GridContainer.new()
+	kp_grid.columns = 6
+	kp_grid.add_theme_constant_override("h_separation", 6)
+	kp_grid.add_theme_constant_override("v_separation", 6)
+	kolom.add_child(kp_grid)
+	var tombol_angka: PackedStringArray = ["1", "2", "3", "4", "5", "Del", "6", "7", "8", "9", "0", "C"]
+	for sym: String in tombol_angka:
+		var kb := Button.new()
+		kb.text = sym
+		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kb.custom_minimum_size.y = 38
+		var style_v := "danger" if (sym == "Del" or sym == "C") else "dark"
+		UITheme.style_button(kb, style_v)
+		var s_cap: String = sym
+		kb.pressed.connect(func() -> void:
+			if s_cap == "Del":
+				if not _edit_kode.text.is_empty():
+					_edit_kode.text = _edit_kode.text.substr(0, _edit_kode.text.length() - 1)
+			elif s_cap == "C":
+				_edit_kode.clear()
+			elif _edit_kode.text.length() < Level3Data.CODE_LENGTH:
+				_edit_kode.text += s_cap
+			_edit_kode.caret_column = _edit_kode.text.length()
+		)
+		kp_grid.add_child(kb)
+
 	_status_kode = _label_hitam("")
 	_status_kode.add_theme_color_override("font_color", UITheme.ACCENT_DANGER)
 	kolom.add_child(_status_kode)
@@ -347,12 +399,17 @@ func _tampilkan(panel: Control) -> void:
 	_backdrop.visible = true
 	panel.visible = true
 	get_tree().paused = true
+	if panel == _panel_kode and not GameManager.using_gamepad:
+		_edit_kode.grab_focus.call_deferred()
+	else:
+		UITheme.focus_first_in(panel)
 
 func _ambil_terselip() -> void:
 	if _karya_aktif == null:
 		return
 	_karya_aktif.ambil_kertas()
 	_tombol_kertas.visible = false
+	UITheme.focus_first_in(_panel_label)
 
 func _kirim_kode() -> void:
 	if _kode_aktif == null:

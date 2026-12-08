@@ -217,17 +217,19 @@ func _build_mode_panel() -> void:
 	btn_mode_back.custom_minimum_size.y = 38
 	UITheme.style_button(btn_mode_back, "secondary")
 	btn_mode_back.mouse_entered.connect(func() -> void: _set_active_card(_mode_cards, null))
+	btn_mode_back.focus_entered.connect(func() -> void: _set_active_card(_mode_cards, null))
 	btn_mode_back.pressed.connect(_show_main)
 	col.add_child(btn_mode_back)
 
 	_set_active_card(_mode_cards, btn_normal)
+	btn_play.grab_focus.call_deferred()
 
 # Kartu-tombol modern beraksen garis kiri: default terang Kain Mori, otomatis berubah menjadi
 # highlight gelap Eboni Soga + Emas Siger saat di-hover kursor atau dipilih.
 func _make_card_button(label_text: String, desc_text: String, accent: Color, group: Array[Button], action: Callable) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(0, 62)
-	btn.focus_mode = Control.FOCUS_NONE
+	btn.focus_mode = Control.FOCUS_ALL
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
@@ -290,6 +292,7 @@ func _apply_card_visual(btn: Button, is_active: bool) -> void:
 	var box_style: StyleBox = meta["dark_box"] if is_active else meta["light_box"]
 	btn.add_theme_stylebox_override("normal", box_style)
 	btn.add_theme_stylebox_override("hover", meta["dark_box"])
+	btn.add_theme_stylebox_override("focus", meta["dark_box"])
 	btn.add_theme_stylebox_override("pressed", meta["press_box"])
 	main_lbl.add_theme_color_override("font_color", UITheme.TEXT_GOLD if is_active else UITheme.TEXT_DARK)
 	sub_lbl.add_theme_color_override("font_color", UITheme.TEXT_LIGHT_MUTED if is_active else UITheme.TEXT_MUTED)
@@ -299,18 +302,21 @@ func _open_mode_select() -> void:
 	settings_panel.visible = false
 	mode_panel.visible = true
 	_set_active_card(_mode_cards, btn_normal)
+	btn_normal.grab_focus.call_deferred()
 
 func _open_settings() -> void:
 	menu_card.visible = false
 	mode_panel.visible = false
 	settings_panel.sync_from_manager()
 	settings_panel.visible = true
+	settings_panel.focus_default()
 
 func _show_main() -> void:
 	mode_panel.visible = false
 	settings_panel.visible = false
 	menu_card.visible = true
 	_set_active_card(_main_cards, btn_play)
+	btn_play.grab_focus.call_deferred()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (settings_panel.visible or mode_panel.visible) and event.is_action_pressed("ui_cancel"):

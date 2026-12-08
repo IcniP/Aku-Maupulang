@@ -211,6 +211,11 @@ static func get_theme() -> Theme:
 	t.set_color("font_color", "PopupMenu", TEXT_LIGHT)
 	t.set_color("font_hover_color", "PopupMenu", TEXT_GOLD)
 
+	# CheckButton focus highlight untuk navigasi controller
+	t.set_stylebox("focus", "CheckButton", make_box(Color(0.835, 0.643, 0.216, 0.16), BORDER_GOLD, 2, 6, 6, 4))
+	t.set_stylebox("focus", "OptionButton", make_box(ACCENT_SECONDARY_HOVER, BORDER_GOLD, 2, 18, 16, 8))
+	t.set_stylebox("focus", "ItemList", make_box(CARD_INNER, BORDER_GOLD, 2, 4, 6, 6))
+
 	_cached_theme = t
 	return t
 
@@ -309,7 +314,7 @@ static func style_header_bar(p: PanelContainer, gold_bar: bool = false) -> void:
 	p.add_theme_stylebox_override("panel", box)
 
 static func style_button(b: Button, variant: String = "secondary") -> void:
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	match variant:
@@ -317,70 +322,109 @@ static func style_button(b: Button, variant: String = "secondary") -> void:
 			# Pil Emas Siger tegas dengan teks gelap tajam
 			b.add_theme_stylebox_override("normal", make_box(ACCENT_PRIMARY, BORDER_GOLD, 1, 18, 18, 9))
 			b.add_theme_stylebox_override("hover", make_box(ACCENT_PRIMARY_HOVER, TEXT_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("focus", make_box(ACCENT_PRIMARY_HOVER, Color.WHITE, 3, 18, 18, 9))
 			b.add_theme_stylebox_override("pressed", make_box(ACCENT_PRIMARY_PRESSED, BORDER_GOLD, 1, 18, 18, 9))
 			b.add_theme_stylebox_override("disabled", make_box(Color(0.75, 0.72, 0.66, 0.65), BORDER_SOFT, 1, 18, 18, 9))
 			b.add_theme_color_override("font_color", TEXT_DARK)
 			b.add_theme_color_override("font_hover_color", TEXT_DARK)
+			b.add_theme_color_override("font_focus_color", TEXT_DARK)
 			b.add_theme_color_override("font_pressed_color", TEXT_DARK)
 			b.add_theme_color_override("font_disabled_color", TEXT_MUTED)
 		"dark":
 			# Pil Eboni Soga dengan teks Emas Siger (gaya tombol/tab aktif)
 			b.add_theme_stylebox_override("normal", make_box(ACCENT_DARK_BTN, BORDER_GOLD, 1, 18, 18, 9))
 			b.add_theme_stylebox_override("hover", make_box(ACCENT_DARK_BTN_HOVER, TEXT_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("focus", make_box(ACCENT_DARK_BTN_HOVER, TEXT_GOLD, 3, 18, 18, 9))
 			b.add_theme_stylebox_override("pressed", make_box(ACCENT_DARK_BTN_PRESSED, BORDER_GOLD, 1, 18, 18, 9))
 			b.add_theme_stylebox_override("disabled", make_box(Color(0.25, 0.22, 0.19, 0.6), BORDER_SOFT, 1, 18, 18, 9))
 			b.add_theme_color_override("font_color", TEXT_GOLD)
 			b.add_theme_color_override("font_hover_color", Color.WHITE)
+			b.add_theme_color_override("font_focus_color", Color.WHITE)
 			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
 			b.add_theme_color_override("font_disabled_color", TEXT_LIGHT_MUTED)
 		"success":
 			b.add_theme_stylebox_override("normal", make_box(ACCENT_SUCCESS, Color(0.45, 0.78, 0.56, 1.0), 1, 18, 18, 9))
 			b.add_theme_stylebox_override("hover", make_box(ACCENT_SUCCESS_HOVER, Color(0.60, 0.88, 0.68, 1.0), 1, 18, 18, 9))
+			b.add_theme_stylebox_override("focus", make_box(ACCENT_SUCCESS_HOVER, TEXT_GOLD, 3, 18, 18, 9))
 			b.add_theme_stylebox_override("pressed", make_box(ACCENT_SUCCESS_PRESSED, Color(0.45, 0.78, 0.56, 1.0), 1, 18, 18, 9))
 			b.add_theme_color_override("font_color", TEXT_LIGHT)
 			b.add_theme_color_override("font_hover_color", Color.WHITE)
+			b.add_theme_color_override("font_focus_color", Color.WHITE)
 			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
 		"danger":
 			# Pil Merah Tapis Lampung bertepi Emas Siger
 			b.add_theme_stylebox_override("normal", make_box(ACCENT_DANGER, BORDER_GOLD, 1, 18, 18, 9))
 			b.add_theme_stylebox_override("hover", make_box(ACCENT_DANGER_HOVER, TEXT_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("focus", make_box(ACCENT_DANGER_HOVER, Color.WHITE, 3, 18, 18, 9))
 			b.add_theme_stylebox_override("pressed", make_box(ACCENT_DANGER_PRESSED, BORDER_GOLD, 1, 18, 18, 9))
 			b.add_theme_stylebox_override("disabled", make_box(Color(0.45, 0.30, 0.30, 0.55), BORDER_SOFT, 1, 18, 18, 9))
 			b.add_theme_color_override("font_color", TEXT_LIGHT)
 			b.add_theme_color_override("font_hover_color", Color.WHITE)
+			b.add_theme_color_override("font_focus_color", Color.WHITE)
 			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
 		"slot":
 			b.add_theme_stylebox_override("normal", make_box(Color(0.16, 0.135, 0.115, 0.95), Color(0.42, 0.35, 0.25, 0.9), 1, 4, 6, 6))
 			b.add_theme_stylebox_override("hover", make_box(Color(0.22, 0.185, 0.150, 0.98), BORDER_GOLD, 2, 4, 6, 6))
+			b.add_theme_stylebox_override("focus", make_box(Color(0.24, 0.195, 0.145, 1.0), TEXT_GOLD, 3, 4, 6, 6))
 			b.add_theme_stylebox_override("pressed", make_box(Color(0.26, 0.21, 0.14, 1.0), TEXT_GOLD, 3, 4, 6, 6))
 			b.add_theme_stylebox_override("disabled", make_box(Color(0.18, 0.24, 0.18, 0.92), ACCENT_SUCCESS, 2, 4, 6, 6))
 			b.add_theme_color_override("font_color", TEXT_LIGHT)
 			b.add_theme_color_override("font_hover_color", TEXT_GOLD)
+			b.add_theme_color_override("font_focus_color", TEXT_GOLD)
 			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
 		"dropzone":
 			var dz_n := make_box(CARD_INNER, BORDER_GOLD, 2, 4, 8, 8)
 			dz_n.border_width_left = 4
 			var dz_h := make_box(CARD_HOVER, ACCENT_PRIMARY_HOVER, 2, 4, 8, 8)
 			dz_h.border_width_left = 4
+			var dz_f := make_box(CARD_HOVER, TEXT_GOLD, 3, 4, 8, 8)
+			dz_f.border_width_left = 5
 			var dz_d := make_box(Color(0.88, 0.95, 0.90, 1.0), ACCENT_SUCCESS, 2, 4, 8, 8)
 			dz_d.border_width_left = 4
 			b.add_theme_stylebox_override("normal", dz_n)
 			b.add_theme_stylebox_override("hover", dz_h)
+			b.add_theme_stylebox_override("focus", dz_f)
 			b.add_theme_stylebox_override("pressed", dz_h)
 			b.add_theme_stylebox_override("disabled", dz_d)
 			b.add_theme_color_override("font_color", TEXT_DARK)
 			b.add_theme_color_override("font_hover_color", TEXT_DARK)
+			b.add_theme_color_override("font_focus_color", TEXT_DARK)
 			b.add_theme_color_override("font_disabled_color", ACCENT_SUCCESS)
 		_:
-			# "secondary": Pil putih-gading bersih; saat di-hover berubah ke highlight Eboni Soga + teks Emas Siger
+			# "secondary": Pil putih-gading bersih; saat di-hover/fokus berubah ke highlight Eboni Soga + teks Emas Siger
 			b.add_theme_stylebox_override("normal", make_box(ACCENT_SECONDARY, Color(0.74, 0.69, 0.60, 1.0), 1, 18, 18, 9))
 			b.add_theme_stylebox_override("hover", make_box(BG_MENU, BORDER_GOLD, 1, 18, 18, 9))
+			b.add_theme_stylebox_override("focus", make_box(BG_MENU, TEXT_GOLD, 2, 18, 18, 9))
 			b.add_theme_stylebox_override("pressed", make_box(Color(0.09, 0.075, 0.065, 1.0), TEXT_GOLD, 2, 18, 18, 9))
 			b.add_theme_stylebox_override("disabled", make_box(Color(0.88, 0.86, 0.82, 0.7), BORDER_SOFT, 1, 18, 18, 9))
 			b.add_theme_color_override("font_color", TEXT_DARK)
 			b.add_theme_color_override("font_hover_color", TEXT_GOLD)
+			b.add_theme_color_override("font_focus_color", TEXT_GOLD)
 			b.add_theme_color_override("font_pressed_color", TEXT_GOLD)
 			b.add_theme_color_override("font_disabled_color", TEXT_MUTED)
+
+static func focus_first_in(root: Node) -> void:
+	if root == null:
+		return
+	var target := _find_first_focusable(root)
+	if target != null:
+		target.grab_focus.call_deferred()
+
+static func _find_first_focusable(node: Node) -> Control:
+	for child in node.get_children():
+		if child is Control:
+			var c := child as Control
+			if not c.visible:
+				continue
+			if c.focus_mode != Control.FOCUS_NONE:
+				if c is BaseButton and (c as BaseButton).disabled:
+					pass
+				else:
+					return c
+		var found := _find_first_focusable(child)
+		if found != null:
+			return found
+	return null
 
 static func make_backdrop() -> ColorRect:
 	var r := ColorRect.new()

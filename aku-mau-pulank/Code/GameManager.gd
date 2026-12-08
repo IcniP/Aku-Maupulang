@@ -138,6 +138,40 @@ const LEVEL_KEYBINDS := {
 	],
 }
 
+const LEVEL_KEYBINDS_GAMEPAD := {
+	"Game": [
+		["L-Stick", "Jalan"],
+		["A", "Interaksi"],
+		["X", "Buka Ransel"],
+		["LB/RB", "Pilih Slot"],
+		["Y", "Petunjuk"],
+		["Start", "Jeda"],
+	],
+	"Level2": [
+		["L-Stick", "Jalan"],
+		["A", "Interaksi / Baca"],
+		["Y", "Petunjuk"],
+		["Start", "Jeda"],
+	],
+	"Level3": [
+		["L-Stick", "Jalan"],
+		["A", "Interaksi / Baca"],
+		["X", "Baca Catatan"],
+		["Y", "Petunjuk"],
+		["Start", "Jeda"],
+	],
+	"Level4": [
+		["L-Stick", "Jalan"],
+		["A", "Interaksi / Baca"],
+		["X", "Baca Kertas"],
+		["Y", "Petunjuk"],
+		["Start", "Jeda"],
+	],
+}
+
+signal input_mode_changed(is_gamepad: bool)
+
+var using_gamepad := false
 var mode: Mode = Mode.NORMAL
 var is_run_active := false
 var time_remaining: float = HARD_TIME_LIMIT
@@ -196,6 +230,7 @@ var _keybind_grid: GridContainer
 var _backdrop: ColorRect
 var _hint_panel: PanelContainer
 var _hint_title: Label
+var _hint_close_hint: Label
 var _hint_goal: RichTextLabel
 var _hint_steps: RichTextLabel
 var _hint_tip: Label
@@ -207,10 +242,12 @@ var _end_title: Label
 var _end_subtitle: Label
 var _end_stats: Label
 var _end_retry_btn: Button
+var _prologue_skip_hint: Label
 
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_setup_controller_actions()
 	_ensure_audio_buses()
 	load_settings()
 	apply_settings()
@@ -223,6 +260,88 @@ func _ready() -> void:
 		get_tree().connect("scene_changed", func() -> void: _sync_scene(get_tree().current_scene))
 	get_tree().root.child_entered_tree.connect(func(_n: Node) -> void: _sync_scene.call_deferred(get_tree().current_scene))
 	_sync_scene(get_tree().current_scene)
+
+func _setup_controller_actions() -> void:
+	# Daftarkan dukungan gamepad (Xbox / PlayStation / Generic SDL) ke seluruh aksi gerak & interaksi.
+	_add_joy_axis("left", JOY_AXIS_LEFT_X, -1.0)
+	_add_joy_axis("right", JOY_AXIS_LEFT_X, 1.0)
+	_add_joy_axis("top", JOY_AXIS_LEFT_Y, -1.0)
+	_add_joy_axis("bottom", JOY_AXIS_LEFT_Y, 1.0)
+	_add_joy_btn("left", JOY_BUTTON_DPAD_LEFT)
+	_add_joy_btn("right", JOY_BUTTON_DPAD_RIGHT)
+	_add_joy_btn("top", JOY_BUTTON_DPAD_UP)
+	_add_joy_btn("bottom", JOY_BUTTON_DPAD_DOWN)
+	_add_key("left", KEY_LEFT)
+	_add_key("right", KEY_RIGHT)
+	_add_key("top", KEY_UP)
+	_add_key("bottom", KEY_DOWN)
+	_add_joy_btn("interact", JOY_BUTTON_A)
+
+	# Aksi terpadu untuk keyboard + controller
+	_ensure_action("game_pause", KEY_ESCAPE, JOY_BUTTON_START)
+	_ensure_action("game_hint", KEY_H, JOY_BUTTON_Y)
+	_ensure_action("game_bag", KEY_I, JOY_BUTTON_X)
+	_ensure_action("game_notes", KEY_N, JOY_BUTTON_X)
+	_ensure_action("slot_prev", KEY_NONE, JOY_BUTTON_LEFT_SHOULDER)
+	_ensure_action("slot_next", KEY_NONE, JOY_BUTTON_RIGHT_SHOULDER)
+
+func _ensure_action(action_name: String, keycode: Key, joy_btn: JoyButton) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	if keycode != KEY_NONE:
+		_add_key(action_name, keycode)
+	if joy_btn != JOY_BUTTON_INVALID:
+		_add_joy_btn(action_name, joy_btn)
+
+func _add_key(action_name: String, keycode: Key) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventKey and (ev.physical_keycode == keycode or ev.keycode == keycode):
+			return
+	var k := InputEventKey.new()
+	k.physical_keycode = keycode
+	InputMap.action_add_event(action_name, k)
+
+func _add_joy_btn(action_name: String, btn: JoyButton) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadButton and ev.button_index == btn:
+			return
+	var jb := InputEventJoypadButton.new()
+	jb.button_index = btn
+	InputMap.action_add_event(action_name, jb)
+
+func _add_joy_axis(action_name: String, axis: JoyAxis, axis_val: float) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadMotion and ev.axis == axis and signf(ev.axis_value) == signf(axis_val):
+			return
+	var jm := InputEventJoypadMotion.new()
+	jm.axis = axis
+	jm.axis_value = axis_val
+	InputMap.action_add_event(action_name, jm)
+
+func _set_using_gamepad(flag: bool) -> void:
+	if using_gamepad == flag:
+		return
+	using_gamepad = flag
+	_refresh_input_hints()
+	input_mode_changed.emit(flag)
+
+func _refresh_input_hints() -> void:
+	if _mode_label != null:
+		_mode_label.text = "[Start] Jeda" if using_gamepad else "[Esc] Jeda"
+	if _hint_btn != null:
+		_hint_btn.text = "?  Petunjuk [Y]" if using_gamepad else "?  Petunjuk [H]"
+	if _hint_close_hint != null:
+		_hint_close_hint.text = "Y / B untuk menutup" if using_gamepad else "H / Esc untuk menutup"
+	if _prologue_skip_hint != null:
+		_prologue_skip_hint.text = "[A] Lanjut   •   [B / Start] Lewati" if using_gamepad else "[Spasi / Klik] Lanjut   •   [Esc] Lewati"
+	if _current_scene_name != "":
+		_update_keybinds(_current_scene_name)
 
 func _process(delta: float) -> void:
 	var cs := get_tree().current_scene
@@ -295,6 +414,7 @@ func complete_game() -> void:
 	pause_bgm()
 	play_sfx(SFX_GAMEWIN)
 	get_tree().paused = true
+	_end_retry_btn.grab_focus.call_deferred()
 
 func trigger_game_over() -> void:
 	if is_game_over or is_victory:
@@ -315,6 +435,7 @@ func trigger_game_over() -> void:
 	pause_bgm()
 	play_sfx(SFX_GAMEOVER)
 	get_tree().paused = true
+	UITheme.focus_first_in(_end_panel)
 	_auto_return_to_menu()
 
 func _auto_return_to_menu() -> void:
@@ -350,6 +471,7 @@ func open_hint() -> void:
 	_backdrop.visible = true
 	_hint_panel.visible = true
 	get_tree().paused = true
+	UITheme.focus_first_in(_hint_panel)
 
 func close_hint() -> void:
 	if not is_hint_open:
@@ -395,6 +517,7 @@ func open_pause() -> void:
 	_pause_panel.visible = true
 	_settings_panel.visible = false
 	get_tree().paused = true
+	UITheme.focus_first_in(_pause_panel)
 
 func close_pause() -> void:
 	if not is_paused_menu:
@@ -409,14 +532,23 @@ func _open_pause_settings() -> void:
 	_pause_panel.visible = false
 	_settings_panel.sync_from_manager()
 	_settings_panel.visible = true
+	_settings_panel.focus_default()
 
 func _close_pause_settings() -> void:
 	_settings_panel.visible = false
 	_pause_panel.visible = true
+	UITheme.focus_first_in(_pause_panel)
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		_set_using_gamepad(true)
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.35:
+		_set_using_gamepad(true)
+	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+		_set_using_gamepad(false)
+
 	if is_prologue_active:
-		if event.is_action_pressed("ui_cancel"):
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("game_pause"):
 			_finish_prologue()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
@@ -425,24 +557,24 @@ func _input(event: InputEvent) -> void:
 		return
 	if not is_hint_open:
 		return
-	if event.is_action_pressed("ui_cancel"):
-		close_hint()
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("game_hint"):
 		close_hint()
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_prologue_active:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+	if event.is_action_pressed("game_hint"):
 		if _in_gameplay and not is_game_over and not is_victory and not is_paused_menu and not is_hint_open:
 			var focused := get_viewport().gui_get_focus_owner()
-			if not (focused is LineEdit) and not (focused is TextEdit):
+			var is_typing := (focused is LineEdit) or (focused is TextEdit)
+			if not is_typing or event is InputEventJoypadButton:
 				open_hint()
 				get_viewport().set_input_as_handled()
 				return
-	if not event.is_action_pressed("ui_cancel"):
+	var is_cancel := event.is_action_pressed("ui_cancel")
+	var is_pause_btn := event.is_action_pressed("game_pause")
+	if not is_cancel and not is_pause_btn:
 		return
 	if _settings_panel.visible and is_paused_menu:
 		_close_pause_settings()
@@ -455,6 +587,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _in_gameplay or is_game_over or is_victory:
 		return
 	if _is_other_ui_open() or get_tree().paused:
+		return
+	# Di controller, tombol Start membuka pause; tombol B tidak membuka pause saat jalan biasa
+	if event is InputEventJoypadButton and not is_pause_btn:
 		return
 	open_pause()
 	get_viewport().set_input_as_handled()
@@ -821,10 +956,11 @@ func _build_hud() -> void:
 
 	_hint_btn = Button.new()
 	_hint_btn.text = "?  Petunjuk [H]"
-	_hint_btn.tooltip_text = "Buka petunjuk cara menyelesaikan level ini (tekan H)"
+	_hint_btn.tooltip_text = "Buka petunjuk cara menyelesaikan level ini (tekan H / Y)"
 	_hint_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	_hint_btn.add_theme_font_size_override("font_size", 14)
 	UITheme.style_button(_hint_btn, "primary")
+	_hint_btn.focus_mode = Control.FOCUS_NONE
 	_hint_btn.pressed.connect(toggle_hint)
 	top_left_row.add_child(_hint_btn)
 
@@ -906,7 +1042,8 @@ func _update_keybinds(scene_name: String) -> void:
 	for c in _keybind_grid.get_children():
 		_keybind_grid.remove_child(c)
 		c.queue_free()
-	var entries: Array = LEVEL_KEYBINDS.get(scene_name, [])
+	var table := LEVEL_KEYBINDS_GAMEPAD if using_gamepad else LEVEL_KEYBINDS
+	var entries: Array = table.get(scene_name, [])
 	_keybind_panel.visible = not entries.is_empty()
 	for pair in entries:
 		var badge := PanelContainer.new()
@@ -952,9 +1089,9 @@ func _build_overlays() -> void:
 	_hint_title = UITheme.make_title("Petunjuk Level", 18, true, false)
 	_hint_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h_head.add_child(_hint_title)
-	var h_close_hint := UITheme.make_body("H / Esc untuk menutup", 12, true, true, false)
-	h_close_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	h_head.add_child(h_close_hint)
+	_hint_close_hint = UITheme.make_body("H / Esc untuk menutup", 12, true, true, false)
+	_hint_close_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h_head.add_child(_hint_close_hint)
 
 	var goal_card := PanelContainer.new()
 	UITheme.style_inner_box(goal_card, 10, false)
@@ -1155,11 +1292,11 @@ func _build_prologue() -> void:
 	hint_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prologue_root.add_child(hint_margin)
 
-	var skip_hint := UITheme.make_body("[Spasi / Klik] Lanjut   •   [Esc] Lewati", 12, true, true, false)
-	skip_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
-	skip_hint.size_flags_vertical = Control.SIZE_SHRINK_END
-	skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint_margin.add_child(skip_hint)
+	_prologue_skip_hint = UITheme.make_body("[Spasi / Klik] Lanjut   •   [Esc] Lewati", 12, true, true, false)
+	_prologue_skip_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_prologue_skip_hint.size_flags_vertical = Control.SIZE_SHRINK_END
+	_prologue_skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_margin.add_child(_prologue_skip_hint)
 
 func _start_prologue() -> void:
 	_cancel_prologue()

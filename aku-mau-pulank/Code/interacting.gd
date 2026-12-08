@@ -5,6 +5,8 @@ var current_interaction := []
 var can_interact := true
 
 func _input(event: InputEvent) -> void:
+	if get_tree().paused or GameManager.is_prologue_active or GameManager.is_hint_open or GameManager.is_paused_menu:
+		return
 	if event.is_action_pressed("interact") and can_interact:
 		if current_interaction:
 			can_interact = false
@@ -15,10 +17,13 @@ func _input(event: InputEvent) -> void:
 			can_interact = true
 
 func _process(_delta: float) -> void:
-	if current_interaction and can_interact:
+	if current_interaction and can_interact and not get_tree().paused and not GameManager.is_prologue_active:
 		current_interaction.sort_custom(_sort_by_nearest)
 		if current_interaction[0].is_interactable:
-			interact_label.text = current_interaction[0].interact_name
+			var prompt := String(current_interaction[0].interact_name)
+			if GameManager.using_gamepad:
+				prompt = prompt.replace("[E]", "[A]")
+			interact_label.text = prompt
 			interact_label.show()
 	else:
 		interact_label.hide()

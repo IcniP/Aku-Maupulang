@@ -63,6 +63,23 @@ func _daftarkan_aksi() -> void:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_N
 		InputMap.action_add_event(AKSI_TUMPUKAN, ev)
+	var has_joy := false
+	for ev in InputMap.action_get_events(AKSI_TUMPUKAN):
+		if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_X:
+			has_joy = true
+			break
+	if not has_joy:
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = JOY_BUTTON_X
+		InputMap.action_add_event(AKSI_TUMPUKAN, jb)
+
+func _process(delta: float) -> void:
+	if _aktif == _panel_tumpukan and _teks_tumpukan != null:
+		var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+		if absf(ry) > 0.25:
+			var sb := _teks_tumpukan.get_v_scroll_bar()
+			if sb != null:
+				sb.value += ry * 420.0 * delta
 
 # ---------------------------------------------------------------- pembangun UI
 
@@ -149,8 +166,9 @@ func _bangun_panel_karya() -> void:
 	_daftar_deskripsi = ItemList.new()
 	_daftar_deskripsi.custom_minimum_size = Vector2(LEBAR_PANEL, 86)
 	_daftar_deskripsi.max_text_lines = 2
-	_daftar_deskripsi.focus_mode = Control.FOCUS_NONE
+	_daftar_deskripsi.focus_mode = Control.FOCUS_ALL
 	_daftar_deskripsi.item_selected.connect(_saat_deskripsi_dipilih)
+	_daftar_deskripsi.item_activated.connect(func(_idx: int) -> void: _pasang_deskripsi())
 	_box_pilih.add_child(_daftar_deskripsi)
 
 	var prev_card := PanelContainer.new()
@@ -363,6 +381,7 @@ func _tampilkan(panel: Control) -> void:
 	_backdrop.visible = true
 	panel.visible = true
 	get_tree().paused = true
+	UITheme.focus_first_in(panel)
 
 func _segarkan_panel_karya() -> void:
 	if _karya_aktif == null:
@@ -423,6 +442,7 @@ func _pasang_deskripsi() -> void:
 	_status_karya.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	_status_karya.visible = true
 	_segarkan_panel_karya()
+	UITheme.focus_first_in(_panel_karya)
 
 func pasang_ke_karya(karya: SejarahKarya, deskripsi: SejarahKaryaData) -> bool:
 	if karya == null or deskripsi == null or karya.terkunci or karya.terpasang != null:
@@ -441,6 +461,7 @@ func _ambil_kembali_deskripsi() -> void:
 	_status_karya.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	_status_karya.visible = true
 	_segarkan_panel_karya()
+	UITheme.focus_first_in(_panel_karya)
 
 func ambil_dari_karya(karya: SejarahKarya) -> bool:
 	if karya == null or karya.terkunci or karya.terpasang == null:

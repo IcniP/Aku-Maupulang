@@ -40,7 +40,7 @@ func _ready() -> void:
 
 	disp_col.add_child(UITheme.make_title("Ukuran Layar (Windowed)", 14, false, false))
 	resolution_option = OptionButton.new()
-	resolution_option.focus_mode = Control.FOCUS_NONE
+	resolution_option.focus_mode = Control.FOCUS_ALL
 	resolution_option.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for i in GameManager.RESOLUTIONS.size():
 		var r: Vector2i = GameManager.RESOLUTIONS[i]
@@ -60,7 +60,7 @@ func _ready() -> void:
 	fs_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fs_row.add_child(fs_label)
 	fullscreen_check = CheckButton.new()
-	fullscreen_check.focus_mode = Control.FOCUS_NONE
+	fullscreen_check.focus_mode = Control.FOCUS_ALL
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	fs_row.add_child(fullscreen_check)
 
@@ -86,8 +86,8 @@ func _ready() -> void:
 	sfx_slider = HSlider.new()
 	sfx_slider.min_value = 0.0
 	sfx_slider.max_value = 100.0
-	sfx_slider.step = 1.0
-	sfx_slider.focus_mode = Control.FOCUS_NONE
+	sfx_slider.step = 5.0
+	sfx_slider.focus_mode = Control.FOCUS_ALL
 	sfx_slider.value_changed.connect(_on_sfx_changed)
 	vol_box.add_child(sfx_slider)
 
@@ -106,8 +106,8 @@ func _ready() -> void:
 	music_slider = HSlider.new()
 	music_slider.min_value = 0.0
 	music_slider.max_value = 100.0
-	music_slider.step = 1.0
-	music_slider.focus_mode = Control.FOCUS_NONE
+	music_slider.step = 5.0
+	music_slider.focus_mode = Control.FOCUS_ALL
 	music_slider.value_changed.connect(_on_music_changed)
 	vol_box.add_child(music_slider)
 
@@ -119,6 +119,14 @@ func _ready() -> void:
 	root.add_child(back_button)
 
 	sync_from_manager()
+
+func focus_default() -> void:
+	if resolution_option != null and not resolution_option.disabled:
+		resolution_option.grab_focus.call_deferred()
+	elif fullscreen_check != null:
+		fullscreen_check.grab_focus.call_deferred()
+	elif back_button != null:
+		back_button.grab_focus.call_deferred()
 
 func sync_from_manager() -> void:
 	resolution_option.select(clampi(GameManager.resolution_index, 0, GameManager.RESOLUTIONS.size() - 1))

@@ -40,6 +40,7 @@ var toast_label: Label
 var table   # meja yang sedang dibuka, null = ransel biasa
 
 var _hotbar_panel: PanelContainer
+var _hotbar_hint: Label
 var _backdrop: ColorRect
 var _title_label: Label
 var _toast_panel: PanelContainer
@@ -73,12 +74,14 @@ func _ready() -> void:
 	for i in Inventory.MAX_ITEMS:
 		var b := Button.new()
 		_style_slot(b, i, 62)
+		b.focus_mode = Control.FOCUS_NONE
 		bar.add_child(b)
 		hud_slots.append(b)
 
-	var hotbar_hint := UITheme.make_body("[1-3] Pilih Slot   •   [I] Buka Ransel", 12, true, true, false)
-	hotbar_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hotbar_col.add_child(hotbar_hint)
+	_hotbar_hint = UITheme.make_body("[1-3] Pilih Slot   •   [I] Buka Ransel", 12, true, true, false)
+	_hotbar_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hotbar_col.add_child(_hotbar_hint)
+	GameManager.input_mode_changed.connect(_update_hotbar_hint)
 
 	# --- Latar gelap modal ---
 	_backdrop = UITheme.make_backdrop()
@@ -240,7 +243,18 @@ func _ensure_drop_zones(count: int) -> void:
 		dz.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		dz.add_theme_font_size_override("font_size", 13)
 		UITheme.style_button(dz, "dropzone")
-		dz.pressed.connect(func(): if table: table.take_back(idx))
+		dz.pressed.connect(func() -> void:
+			if table == null:
+				return
+			if table.placed_at(idx) != null:
+				table.take_back(idx)
+			else:
+				var sel := Inventory.selected_item()
+				if sel != null:
+					table.try_place(sel, idx)
+				else:
+					show_message("Pilih batik di slot ransel terlebih dahulu")
+		)
 		drop_row.add_child(dz)
 		drop_zones.append(dz)
 	for i in drop_zones.size():
@@ -255,22 +269,32 @@ func _style_slot(b: Button, i: int, size: int) -> void:
 	UITheme.style_button(b, "slot")
 	b.pressed.connect(Inventory.select.bind(i))
 
+func _update_hotbar_hint(is_gamepad: bool) -> void:
+	if _hotbar_hint != null:
+		_hotbar_hint.text = "[LB/RB] Pilih Slot   •   [X] Buka Ransel" if is_gamepad else "[1-3] Pilih Slot   •   [I] Buka Ransel"
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and panel.visible:
 		close()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("game_bag"):
+		if panel.visible:
+			close()
+			get_viewport().set_input_as_handled()
+		elif _hotbar_panel.visible and not get_tree().paused:
+			open_backpack()
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("slot_prev") and (_hotbar_panel.visible or panel.visible):
+		Inventory.select((Inventory.selected - 1 + Inventory.MAX_ITEMS) % Inventory.MAX_ITEMS)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("slot_next") and (_hotbar_panel.visible or panel.visible):
+		Inventory.select((Inventory.selected + 1) % Inventory.MAX_ITEMS)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_1: Inventory.select(0)   # 1-3 hanya memilih item
 			KEY_2: Inventory.select(1)
 			KEY_3: Inventory.select(2)
-			KEY_I:
-				if panel.visible:
-					close()
-					get_viewport().set_input_as_handled()
-				elif _hotbar_panel.visible and not get_tree().paused:
-					open_backpack()
-					get_viewport().set_input_as_handled()
 
 func open_backpack(t = null) -> void:
 	GameManager.hide_intro_banner()
@@ -284,6 +308,10 @@ func open_backpack(t = null) -> void:
 	panel.visible = true
 	get_tree().paused = true
 	_refresh()
+	if not bag_slots.is_empty():
+		bag_slots[clampi(Inventory.selected, 0, bag_slots.size() - 1)].grab_focus.call_deferred()
+	else:
+		UITheme.focus_first_in(panel)
 
 func close() -> void:
 	if not panel.visible:
@@ -325,12 +353,12 @@ func _refresh() -> void:
 			dz.table = table
 			var placed_item: ItemData = table.placed_at(i)
 			dz.icon = placed_item.icon if placed_item else null
-			dz.text = "" if placed_item else "Batik %d\nSeret ke sini" % (i + 1)
+			dz.text = "" if placed_item else "Batik %d\nSeret / Pilih [A]" % (i + 1)
 			dz.disabled = table.solved
-			dz.tooltip_text = ("%s (klik untuk ambil kembali)" % placed_item.display_name) if (placed_item and not table.solved) else ""
+			dz.tooltip_text = ("%s (klik/A untuk ambil kembali)" % placed_item.display_name) if (placed_item and not table.solved) else ""
 		if table.solved:
 			table_status_label.text = "Selesai! Kedua batik dari daerah yang tepat telah dimasukkan."
 			table_status_label.add_theme_color_override("font_color", UITheme.ACCENT_SUCCESS)
 		else:
-			table_status_label.text = "Submission: %d / %d  (seret batik ke slot, klik slot terisi untuk ambil kembali)" % [table.placed_count(), total]
+			table_status_label.text = "Submission: %d / %d  (seret atau pilih batik lalu klik/A pada slot meja)" % [table.placed_count(), total]
 			table_status_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)

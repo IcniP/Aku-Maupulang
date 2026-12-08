@@ -21,6 +21,11 @@ var door   # pintu_soal yang sedang dibuka
 
 var _backdrop: ColorRect
 var _active_puzzle: AksaraPuzzle
+var _close_btn: Button
+var _vkb_box: VBoxContainer
+var _vkb_toggle_btn: Button
+var _active_edit: LineEdit
+var _vkb_first_btn: Button
 
 func _ready() -> void:
 	layer = 50
@@ -121,11 +126,110 @@ func _ready() -> void:
 	status_label = UITheme.make_body("", 14, true, false)
 	root.add_child(status_label)
 
-	var close_btn := Button.new()
-	close_btn.text = "Tutup"
-	UITheme.style_button(close_btn, "secondary")
-	close_btn.pressed.connect(close)
-	root.add_child(close_btn)
+	_close_btn = Button.new()
+	_close_btn.text = "Tutup"
+	UITheme.style_button(_close_btn, "secondary")
+	_close_btn.pressed.connect(close)
+	root.add_child(_close_btn)
+
+	# --- Papan Huruf Virtual untuk Controller (muncul otomatis saat memakai gamepad atau lewat tombol) ---
+	_vkb_box = VBoxContainer.new()
+	_vkb_box.add_theme_constant_override("separation", 4)
+	_vkb_box.visible = false
+	root.add_child(_vkb_box)
+	_build_virtual_keyboard()
+
+func _build_virtual_keyboard() -> void:
+	var rows: PackedStringArray = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
+	_vkb_first_btn = null
+	for r_str: String in rows:
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 4)
+		_vkb_box.add_child(row)
+		for ch: String in r_str:
+			var kb := Button.new()
+			kb.text = ch
+			kb.custom_minimum_size = Vector2(46, 32)
+			UITheme.style_button(kb, "dark")
+			var letter: String = ch.to_lower()
+			kb.pressed.connect(func() -> void: _vkb_insert(letter))
+			row.add_child(kb)
+			if _vkb_first_btn == null:
+				_vkb_first_btn = kb
+	var ctrl_row := HBoxContainer.new()
+	ctrl_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	ctrl_row.add_theme_constant_override("separation", 6)
+	_vkb_box.add_child(ctrl_row)
+
+	var btn_bs := Button.new()
+	btn_bs.text = "Hapus 1 Huruf"
+	btn_bs.custom_minimum_size = Vector2(130, 32)
+	UITheme.style_button(btn_bs, "danger")
+	btn_bs.pressed.connect(_vkb_backspace)
+	ctrl_row.add_child(btn_bs)
+
+	var btn_clr := Button.new()
+	btn_clr.text = "Kosongkan"
+	btn_clr.custom_minimum_size = Vector2(110, 32)
+	UITheme.style_button(btn_clr, "secondary")
+	btn_clr.pressed.connect(_vkb_clear)
+	ctrl_row.add_child(btn_clr)
+
+	var btn_next := Button.new()
+	btn_next.text = "Pindah Soal"
+	btn_next.custom_minimum_size = Vector2(115, 32)
+	UITheme.style_button(btn_next, "secondary")
+	btn_next.pressed.connect(_vkb_next_field)
+	ctrl_row.add_child(btn_next)
+
+	var btn_ok := Button.new()
+	btn_ok.text = "Jawab Semua"
+	btn_ok.custom_minimum_size = Vector2(135, 32)
+	UITheme.style_button(btn_ok, "primary")
+	btn_ok.pressed.connect(_submit)
+	ctrl_row.add_child(btn_ok)
+
+func _vkb_target() -> LineEdit:
+	if _active_edit != null and is_instance_valid(_active_edit) and _active_edit.is_visible_in_tree():
+		return _active_edit
+	if _active_puzzle != null and _active_puzzle.is_image_mode() and not image_answer_edits.is_empty():
+		_active_edit = image_answer_edits[0]
+		return _active_edit
+	_active_edit = answer_edit
+	return _active_edit
+
+func _vkb_insert(ch: String) -> void:
+	var target := _vkb_target()
+	if target == null:
+		return
+	target.text += ch
+	target.caret_column = target.text.length()
+	_save_draft()
+
+func _vkb_backspace() -> void:
+	var target := _vkb_target()
+	if target == null or target.text.is_empty():
+		return
+	target.text = target.text.substr(0, target.text.length() - 1)
+	target.caret_column = target.text.length()
+	_save_draft()
+
+func _vkb_clear() -> void:
+	var target := _vkb_target()
+	if target == null:
+		return
+	target.text = ""
+	_save_draft()
+
+func _vkb_next_field() -> void:
+	if image_answer_edits.size() <= 1:
+		return
+	var cur := image_answer_edits.find(_vkb_target())
+	var nxt := (cur + 1) % image_answer_edits.size()
+	_active_edit = image_answer_edits[nxt]
+	status_label.text = "Sedang mengisi: Soal %d" % (nxt + 1)
+	status_label.add_theme_color_override("font_color", UITheme.ACCENT_PRIMARY)
 
 func _label(text: String, size: int, font: Font = null) -> Label:
 	var l := Label.new()
@@ -151,6 +255,7 @@ func open_board(board: StoryBoard, font: Font) -> void:
 	title_label.text = board.title
 	image_questions_box.visible = false
 	door_box.visible = false
+	_vkb_box.visible = false
 	status_label.text = ""
 
 	if board.image != null:
@@ -175,6 +280,7 @@ func open_board(board: StoryBoard, font: Font) -> void:
 		translation_label.text = "Arti kalimat: " + board.translation
 		explain_box.visible = true
 	_show()
+	_close_btn.grab_focus.call_deferred()
 
 func open_door(puzzle: AksaraPuzzle, d) -> void:
 	door = d
@@ -191,25 +297,36 @@ func open_door(puzzle: AksaraPuzzle, d) -> void:
 		status_label.text = "Lengkapi semua jawaban sesuai papan cerita, lalu tekan Jawab. (Ketikan tersimpan otomatis saat ditutup)"
 		status_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 		_show()
+		_vkb_box.visible = GameManager.using_gamepad
 		if not image_answer_edits.is_empty():
 			var focus_idx := 0
 			for i in image_answer_edits.size():
 				if image_answer_edits[i].text.strip_edges().is_empty():
 					focus_idx = i
 					break
-			image_answer_edits[focus_idx].grab_focus()
-			image_answer_edits[focus_idx].caret_column = image_answer_edits[focus_idx].text.length()
+			_active_edit = image_answer_edits[focus_idx]
+			if GameManager.using_gamepad and _vkb_first_btn != null:
+				status_label.text = "Sedang mengisi: Soal %d  (gunakan D-Pad + A pada papan huruf)" % (focus_idx + 1)
+				_vkb_first_btn.grab_focus.call_deferred()
+			else:
+				image_answer_edits[focus_idx].grab_focus.call_deferred()
+				image_answer_edits[focus_idx].caret_column = image_answer_edits[focus_idx].text.length()
 	else:
 		image_questions_box.visible = false
 		aksara_card.visible = true
 		_set_aksara(" ".join(puzzle.question_words), puzzle.get_font())
 		door_box.visible = true
 		answer_edit.text = String(d.saved_single_answer) if (d != null and "saved_single_answer" in d) else ""
+		_active_edit = answer_edit
 		status_label.text = "Cocokkan tiap kata dengan papan cerita, artikan soalnya, lalu jawab."
 		status_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 		_show()
-		answer_edit.grab_focus()
-		answer_edit.caret_column = answer_edit.text.length()
+		_vkb_box.visible = GameManager.using_gamepad
+		if GameManager.using_gamepad and _vkb_first_btn != null:
+			_vkb_first_btn.grab_focus.call_deferred()
+		else:
+			answer_edit.grab_focus.call_deferred()
+			answer_edit.caret_column = answer_edit.text.length()
 
 func _build_image_questions(puzzle: AksaraPuzzle, d = null) -> void:
 	for c in image_questions_box.get_children():
@@ -247,6 +364,13 @@ func _build_image_questions(puzzle: AksaraPuzzle, d = null) -> void:
 		edit.custom_minimum_size.y = 40
 		if i < saved.size():
 			edit.text = saved[i]
+		var idx_capture := i
+		edit.focus_entered.connect(func() -> void:
+			_active_edit = edit
+			if GameManager.using_gamepad:
+				_vkb_box.visible = true
+				status_label.text = "Sedang mengisi: Soal %d" % (idx_capture + 1)
+		)
 		edit.text_changed.connect(func(_t: String) -> void: _save_draft())
 		var next_idx := i + 1
 		edit.text_submitted.connect(func(_t: String) -> void:
@@ -258,12 +382,28 @@ func _build_image_questions(puzzle: AksaraPuzzle, d = null) -> void:
 		col.add_child(edit)
 		image_answer_edits.append(edit)
 
+	var btn_row := HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 10)
+	image_questions_box.add_child(btn_row)
+
+	_vkb_toggle_btn = Button.new()
+	_vkb_toggle_btn.text = "Papan Huruf (Controller)"
+	_vkb_toggle_btn.custom_minimum_size.y = 42
+	UITheme.style_button(_vkb_toggle_btn, "secondary")
+	_vkb_toggle_btn.pressed.connect(func() -> void:
+		_vkb_box.visible = not _vkb_box.visible
+		if _vkb_box.visible and _vkb_first_btn != null:
+			_vkb_first_btn.grab_focus.call_deferred()
+	)
+	btn_row.add_child(_vkb_toggle_btn)
+
 	var submit_btn := Button.new()
 	submit_btn.text = "Jawab Semua"
-	submit_btn.custom_minimum_size.y = 44
+	submit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	submit_btn.custom_minimum_size.y = 42
 	UITheme.style_button(submit_btn, "primary")
 	submit_btn.pressed.connect(_submit)
-	image_questions_box.add_child(submit_btn)
+	btn_row.add_child(submit_btn)
 
 func _save_draft() -> void:
 	if door == null or _active_puzzle == null:
@@ -288,6 +428,7 @@ func close() -> void:
 	if not panel.visible:
 		return
 	_save_draft()
+	_vkb_box.visible = false
 	_backdrop.visible = false
 	panel.visible = false
 	door = null
